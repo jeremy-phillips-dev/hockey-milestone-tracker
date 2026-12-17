@@ -139,9 +139,9 @@ Implementation: React, TypeScript and Vite with scoped components and plain CSS.
 ## Phase 4 — Updates and hosting
 
 - [ ] Confirm Pages support and repository-relative asset paths. Publish only the static site and intended public statistics.
-- [ ] Configure scheduled and manual Actions runs. Refresh current data and corrections incrementally, detect new seasons, and provide a controlled historical rebuild.
-- [ ] Choose durable database backups and restore procedures across ephemeral runners. Keep the HTTP cache separate from the authoritative history.
-- [ ] Validate before publishing. On failure retain the last good dataset and its timestamp. Check stale data, unexpected empty rosters and incomplete exports.
+- [x] Scheduled and manual workflow with incremental refresh, season discovery and full rebuild option.
+- [x] Separate raw-page cache and validated SQLite backup artifacts. See README for recovery and retention.
+- [x] Gate publishing on tests, checks for freshness, scope consistency, roster and historical coverage, and a successful browser smoke test. A failure keeps the prior deployment.
 - [ ] Test a manual refresh, repeat run, corrected game, failed import and recovery. Document the public URL and maintenance steps after deployment.
 
 **Exit criterion:** A successful refresh updates the public site automatically; a failed refresh leaves the prior working site available.

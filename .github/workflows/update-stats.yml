@@ -1,0 +1,94 @@
+name: Raiders record book
+
+on:
+  schedule:
+    - cron: '27 10 * * *'
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: 'Fetch full CMHA history again (over 90 minutes)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: raiders-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -v
+      - run: npm --prefix website ci
+      - uses: actions/cache/restore@v4
+        if: ${{ !inputs.rebuild }}
+        with:
+          path: data/cache
+          key: cmha-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: cmha-v1-
+      - name: Refresh public league pages
+        run: python -m importer.download ${{ inputs.rebuild && '--rebuild' || '--refresh' }}
+      - run: python -m importer.build
+      - run: python -m importer.book
+      - run: python -m importer.validate
+      - run: npm --prefix website run build
+      - run: npm --prefix website run smoke
+      - name: Retain diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: import-review
+          path: |
+            data/validation.txt
+            data/coverage.csv
+            data/report.md
+          if-no-files-found: ignore
+      - uses: actions/cache/save@v4
+        with:
+          path: data/cache
+          key: cmha-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Back up validated database and public snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: raiders-backup-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 90
+          if-no-files-found: error
+          path: |
+            data/raiders.db
+            data/book.json
+            data/sources.csv
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish validated build
+        id: deployment
+        uses: actions/deploy-pages@v4

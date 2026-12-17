@@ -15,7 +15,7 @@ python -m importer.book
 
 `inventory` caches the season menu and team stats for every period. `seasons` adds schedules, rosters and standings for approved names in `config/franchise.json`. Unknown names default to review. The newest menu entry supplies the current roster.
 
-For a full backfill run `python -m importer.download` then `python -m importer.build`. Downloading 400+ box scores takes over an hour at CMHA's 10-second minimum spacing. Rerun to resume; use only one downloader. `--refresh` refetches the index and latest period; for older corrections remove the affected cached page and resume. The build is offline and can run during downloads for a partial snapshot.
+For a full backfill run `python -m importer.download` then `python -m importer.build` and `python -m importer.book`. Downloading 400+ box scores takes over an hour at CMHA's 10-second minimum spacing. Rerun to resume; use only one downloader. `--refresh` refetches the index, newest period tables and three newest boxes, plus missing pages. `--rebuild` refetches all history for corrections. The build is offline and can run during downloads for a partial snapshot.
 
 ## Record book and team chat
 
@@ -40,3 +40,10 @@ For a production preview, run `npm --prefix website run build` then `npm --prefi
 - `data/report.md`: provisional W-L-T, points leaders and current-roster watch. The watch uses selected targets within ten; detailed thresholds are Phase 2.
 - `data/{combined,regular,playoffs}.csv`, `data/watch-*.csv`, `data/roster.csv`: sortable exports. `config/players.json` accepts reviewed string ID mappings under `aliases` and canonical IDs under `exclude_alerts`.
 - `data/coverage.csv`, `data/sources.csv`, `data/validation.txt`: counts, URLs, timestamps and flags. Zero coverage does not establish zero participation. Unlinked schedule results count towards team totals. Overtime losses count as losses. Player totals use team tables; goalie appearances overlap skater GP. Deleted profiles remain in SQLite but are omitted from rankings. Game lines validate rather than inflate totals.
+
+## Publishing and recovery
+
+1. Enable Actions and **Settings → Pages → Source: GitHub Actions** for this repository. The hosting account must support Pages for the repository's visibility.
+2. Once the workflow is on `main`, use **Actions → Raiders record book → Run workflow**. A cold start takes about 90 minutes. Later runs restore the raw-page cache. The daily trigger is 10:27 UTC (03:27 or 04:27 in Calgary). Run manually with “Fetch full CMHA history again” for older corrections.
+3. Check the deployment URL in the Actions summary. Only a successful `main` build can deploy. `python -m importer.validate` checks historical coverage, roster, standings, box completeness, freshness and scope totals. Local `--partial` omits freshness and linked-box requirements and is never used for deployment. Review `import-review` on failure, fix the source or parsing issue, and rerun. A failed validation does not replace Pages or its last successful timestamp.
+4. Successful builds retain a `raiders-backup-*` Actions artifact (up to 90 days, subject to repository policy). Download and archive a known-good copy outside Actions for long-term retention. To restore, extract `raiders.db`, `book.json` and `sources.csv` into `data/` in a clean checkout. Use `python -m importer.book` and `npm --prefix website run build` to recreate the static site from the database. Avoid running the raw-page build over a restored database until the cache has been repopulated. The cache is disposable, not the backup.

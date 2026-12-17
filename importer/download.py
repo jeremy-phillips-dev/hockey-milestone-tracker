@@ -15,15 +15,15 @@ def identity(soup, number):
     return ' '.join(title.text.split()), title.find_next_sibling().get_text(strip=True)
 
 
-def download(stage, refresh):
+def download(stage, refresh, rebuild=False):
     client = Client()
-    client.fetch('index', refresh)
+    client.fetch('index', refresh or rebuild)
     periods = seasons()
     current = next(iter(periods))
     accepted = []
     for number, label in periods.items():
         key = 'stats-' + number
-        client.fetch(key, refresh and number == current)
+        client.fetch(key, rebuild or (refresh and number == current))
         name, division = identity(page(key), number)
         print(label, name, division, flush=True)
         if name in RULES['include']:
@@ -32,20 +32,21 @@ def download(stage, refresh):
         return
     for kind in ('schedule', 'roster', 'standings'):
         for number in accepted:
-            client.fetch(kind + '-' + number, refresh and number == current)
+            client.fetch(kind + '-' + number, rebuild or (refresh and number == current))
     if stage == 'seasons':
         return
     for number in accepted:
         games = page('schedule-' + number).select('td a[href$="/summary"]')
-        for link in reversed(games):
+        for index, link in enumerate(reversed(games)):
             game = re.search(r'/game/(\d+)/summary', link['href'])
             if game:
-                client.fetch('box-' + game[1], refresh and number == current)
+                client.fetch('box-' + game[1], rebuild or (refresh and number == current and index < 3))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--stage', choices=['inventory', 'seasons', 'all'], default='all')
-    parser.add_argument('--refresh', action='store_true', help='refresh latest period and index')
+    parser.add_argument('--refresh', action='store_true', help='refresh latest period, index and three latest boxes')
+    parser.add_argument('--rebuild', action='store_true', help='refetch all history including old corrections')
     args = parser.parse_args()
-    download(args.stage, args.refresh)
+    download(args.stage, args.refresh, args.rebuild)

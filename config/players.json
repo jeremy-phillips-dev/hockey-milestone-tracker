@@ -5,7 +5,12 @@
     {
       "id": "127131",
       "season": "60",
-      "reason": "CMHA profile snapshot includes a second 5 GP / 11 point row absent from the team table."
+      "reason": "The 2021/22 profile includes an extra 5 GP and 11 points. Game 10866 credits the same player ID with a goal and an assist on that goal. The record book uses the team table pending clarification."
+    },
+    {
+      "id": "296773",
+      "season": "1069",
+      "reason": "The league also lists Matt Hoang (268582) with the Raiders, including number 29 in 2023/24. These IDs are separate pending confirmation."
     }
   ]
 }

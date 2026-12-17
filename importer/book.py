@@ -108,8 +108,10 @@ def book(db):
         raise ValueError('No approved seasons')
     current = periods[-1]['id']
     players = {row['id']: dict(row) for row in db.execute('''SELECT id,name,jersey,role,
-        pid IS NOT NULL active FROM player LEFT JOIN roster ON id=pid AND season=?
-        WHERE lower(name)!='delete delete' ORDER BY name,id''', (current,))}
+        pid IS NOT NULL active FROM named_player LEFT JOIN roster ON id=pid AND season=?
+        WHERE pid IS NOT NULL OR EXISTS (SELECT 1 FROM skater s WHERE s.pid=id AND gp>0)
+              OR EXISTS (SELECT 1 FROM goalie g WHERE g.pid=id AND gp>0)
+        ORDER BY name,id''', (current,))}
     reviews = {r['id']: r['reason'] for r in CONFIG.get('reviews', [])}
     eligible = {pid for pid, p in players.items() if p['active']} - set(CONFIG['exclude_alerts']) - reviews.keys()
     splits = load_splits(db, players)

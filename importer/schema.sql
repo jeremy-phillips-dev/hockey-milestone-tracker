@@ -2,6 +2,8 @@ CREATE TABLE source(key TEXT PRIMARY KEY, url TEXT, retrieved_utc TEXT);
 CREATE TABLE season(id TEXT PRIMARY KEY, label TEXT, scope TEXT, start_year INTEGER,
                     team TEXT, division TEXT, decision TEXT);
 CREATE TABLE player(id TEXT PRIMARY KEY, name TEXT);
+CREATE VIEW named_player AS SELECT * FROM player
+    WHERE lower(name) NOT IN ('delete delete', 'default game', 'defaulted game');
 CREATE TABLE roster(season TEXT, pid TEXT, jersey TEXT, role TEXT, PRIMARY KEY(season,pid));
 CREATE TABLE skater(season TEXT, pid TEXT, gp INTEGER, g INTEGER, a INTEGER, pts INTEGER,
                     pim INTEGER, sh INTEGER, pp INTEGER);

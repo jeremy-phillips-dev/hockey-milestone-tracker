@@ -19,8 +19,8 @@ def leaders(db, scope):
         SELECT id,name,coalesce(gp,goalie_gp,0) games,coalesce(g,0) goals,
                coalesce(a,0) assists,coalesce(pts,0) points,coalesce(pim,0) pim,
                goalie_gp,w wins,so shutouts
-        FROM player LEFT JOIN s ON id=s.pid LEFT JOIN k ON id=k.pid
-        WHERE (gp>0 OR goalie_gp>0) AND lower(name)!='delete delete'
+        FROM named_player LEFT JOIN s ON id=s.pid LEFT JOIN k ON id=k.pid
+        WHERE gp>0 OR goalie_gp>0
         ORDER BY points DESC, goals DESC, name, id
     ''', (scope, scope)).fetchall()
 
@@ -62,8 +62,10 @@ def issues(db):
         'game points mismatch': 'SELECT game,pid FROM line WHERE g+a!=pts',
         'multiple skater rows': 'SELECT season,pid FROM skater GROUP BY season,pid HAVING count(*)>1',
         'multiple goalie rows': 'SELECT season,pid FROM goalie GROUP BY season,pid HAVING count(*)>1',
-        'possible duplicate identity': '''SELECT name,group_concat(id) FROM player
-             GROUP BY lower(name) HAVING count(*)>1''',
+        'possible duplicate identity': '''SELECT rtrim(name,'*'),group_concat(id) FROM named_player
+             GROUP BY lower(rtrim(name,'*')) HAVING count(*)>1''',
+        'unidentified profiles omitted from rankings': '''SELECT count(*) FROM player
+             WHERE id NOT IN (SELECT id FROM named_player) HAVING count(*)>0''',
         'standings vs schedule (GP,W,L,T,GF,GA)': '''SELECT season,s.gp,s.w,s.l,s.t,s.gf,s.ga,
              r.gp,r.w,r.l,r.t,r.gf,r.ga FROM standing s JOIN record r USING(season)
              WHERE (s.gp,s.w,s.l,s.t,s.gf,s.ga)!=(r.gp,r.w,r.l,r.t,r.gf,r.ga)''',
@@ -85,7 +87,7 @@ def issues(db):
 
 def export(db, excluded, reviews):
     current = db.execute('SELECT id FROM season ORDER BY rowid LIMIT 1').fetchone()[0]
-    roster = db.execute('''SELECT pid,name,jersey,role FROM roster JOIN player ON pid=id
+    roster = db.execute('''SELECT pid,name,jersey,role FROM roster JOIN named_player ON pid=id
                            WHERE season=? ORDER BY name''', (current,)).fetchall()
     active = {r['pid'] for r in roster}
     write('roster', 'id name jersey role', roster)

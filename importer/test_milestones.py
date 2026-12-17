@@ -1,7 +1,7 @@
 import unittest
 from collections import Counter
 
-from .milestones import RULES, chases, crossings, next_target, rank_changes, reports, team_delta, verified_events
+from .milestones import RULES, crossings, next_target, rank_changes, reports, team_delta, verified_events
 from .book import records
 
 
@@ -34,11 +34,17 @@ class MilestoneTest(unittest.TestCase):
         season['goals'] = 0
         self.assertEqual(len(list(verified_events('7', totals, season, lines, RULES['player']))), 1)
 
-    def test_tie_for_first_and_exclusions(self):
-        rows = {'x': Counter(points=99), 'y': Counter(points=99), 'z': Counter(points=90)}
-        races = list(chases(rows, {'x', 'z'}))
-        self.assertEqual([(r['id'], r['action'], r['need']) for r in races],
-                         [('x', 'break the record', 1), ('z', 'tie the record', 9)])
+    def test_only_record_changes_trigger_alerts(self):
+        game = dict(id='9', day='2025-02-01', box=True)
+        season = {'x': Counter(points=2)}
+        rows = {'x': [(game, season['x'])]}
+        for rank in (3, 5, 10):
+            before = {str(i): Counter(points=100-i) for i in range(rank)}
+            before['x'] = Counter(points=100-rank)
+            self.assertFalse(list(rank_changes(before, season, rows, [game])))
+        for points, action in [(99, 'broke the record'), (100, 'took sole possession of the record')]:
+            before = {'x': Counter(points=points), 'y': Counter(points=100)}
+            self.assertEqual([r['action'] for r in rank_changes(before, season, rows, [game])], [action])
 
     def test_rank_changes_require_reconciled_totals_and_respect_simultaneous_scoring(self):
         before = {'a': Counter(goals=19), 'b': Counter(goals=20)}
@@ -51,7 +57,7 @@ class MilestoneTest(unittest.TestCase):
         self.assertFalse(list(rank_changes(before, season, rows, [game])))
 
     def test_postgame_is_stable_and_latest_only(self):
-        summary = dict(watch=[], chases=[], events=[
+        summary = dict(watch=[], events=[
             dict(game='3', id='x', target=50, stat='goals'),
             dict(game='3', id='y', target=25, stat='games'),
             dict(game='2', id='x', target=25, stat='assists')])

@@ -103,13 +103,13 @@ This is a proposed layout, not a list of existing files. Add `.gitignore` rules 
 | Seasons played | Every 5 distinct seasons with an appearance |
 | Goalie games and wins | 50, then every 50 |
 | Shutouts or hat tricks | 1, 5, then every 5 |
-| Franchise games / wins / goals scored | Every 100 / 50 / 250 respectively |
+| Franchise games / wins / goals scored | Every 100 / 50 / 500 respectively |
 | Franchise shutouts / seasons / championships | Every 10 / 5 / verified title respectively |
 
 - [x] Configure separate playoff intervals and calculate progress per scope.
 - [x] Detect crossings including multi-point games, retaining supporting game and date. Separate history from latest-game reports.
 - [x] Prioritize by remaining amount and pace. Separate achieved events from pending targets.
-- [x] Track entry into the top 10, 5 and 3, ties and broken franchise records, personal bests, single-game and single-season highs, scoring streaks and consecutive appearances where coverage supports them.
+- [x] Track verified franchise record ties, breaks and sole leads, personal bests, single-game and single-season highs, scoring streaks and consecutive appearances where coverage supports them. Omit chase predictions and ranking-tier alerts.
 - [x] Track team streaks, biggest wins, most wins/goals in a season and head-to-head records. Retain ties. No rate rankings without a minimum sample.
 - [x] Produce plain-text **Pregame**, **Postgame** and **Full** reports. Respect scope, current roster and exclusions.
 
@@ -125,6 +125,7 @@ Use the green, silver and black Viking logo, bold numbers, readable tables and p
 
 - [x] Dashboard: banner, fixture, milestone watch, recent achievements, leaders, team stats and freshness.
 - [x] Searchable and filterable milestones with scoped progress and priorities.
+- [x] Limit Upcoming to 15 after filtering, hide Tracking by default and allow expansion.
 - [x] Current and former player profiles, career splits, season charts, records, rankings and history.
 - [x] Players combines the roster and rankings. Default: active roster by points. Franchise Leaders links open all players by selected stat. P/GP uses unrounded totals for sorting; zero-game players are unranked.
 - [x] Season browser, standings, results, comparisons, coverage and links to CMHA.
@@ -153,3 +154,19 @@ Implementation: React, TypeScript and Vite with scoped components and plain CSS.
 ## Later enhancements
 
 After the core releases: “On this day” history, side-by-side player comparisons, shared games where lineups permit, a franchise-wide milestone timeline, automatic season recaps and optional men's-league achievement badges.
+
+### 2026-12-16 milestone watch handoff
+
+Implemented locally. `npm --prefix website run build` and `npm --prefix website run smoke` passed. Chrome checks at 390 and 1360px confirmed 15 initial entries, expansion and collapse across all scopes. Next: confirm push permission for the pending Pages deployment.
+
+### 2026-12-16 record alerts handoff
+
+Removed chase predictions and top 10/5/3 alerts across all scopes. Regenerated the book and reports with `python3 -m importer.book`. `python3 -m unittest discover` (16 tests), `python3 -m importer.validate`, `npm --prefix website run build` and `npm --prefix website run smoke` passed. Pages deployment still awaits push permission.
+
+### 2026-12-16 dashboard handoff
+
+Removed the duplicate Team milestones panel and moved Recently reached above Franchise leaders. Team targets still participate in Milestone watch. `npm --prefix website run build` and `npm --prefix website run smoke` passed. Next: confirm push permission for Pages deployment.
+
+### 2026-12-16 team goals handoff
+
+Combined and regular team goals now use 500-goal intervals; playoffs use 50. `python3 -m importer.book`, `python3 -m unittest discover` (16 tests), `python3 -m importer.validate` and `npm --prefix website run build` passed. Pages deployment still awaits push permission.

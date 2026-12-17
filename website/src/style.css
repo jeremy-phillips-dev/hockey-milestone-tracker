@@ -64,8 +64,9 @@ h2 {font:700 24px/1.2 var(--display);gap:10px;text-transform:uppercase;letter-sp
 h2 svg {color:var(--green);width:20px}
 .more {font-weight:600;font-size:12px;white-space:nowrap}
 .more:hover {text-decoration:underline}
-.watch,.chase,.event,.pair,.leader,.bar,.game {padding:17px 23px;border-bottom:1px solid var(--line)}
-:is(.watch,.chase,.event,.pair,.leader,.bar,.game):last-child {border:0}
+.watchToggle {width:100%;padding:16px;border-top:1px solid var(--line);font-size:14px;overflow-anchor:none}
+.watch,.recordEvent,.event,.pair,.leader,.bar,.game {padding:17px 23px;border-bottom:1px solid var(--line)}
+:is(.watch,.recordEvent,.event,.pair,.leader,.bar,.game):last-child {border:0}
 .person {display:inline-flex;color:white;gap:12px;font-weight:650;line-height:1.35}
 .person img,.jersey {width:37px;height:34px;object-fit:contain}
 .jersey {font:italic 800 20px/34px var(--display);text-align:center;color:var(--green);background:#1a392c;border-radius:7px}
@@ -81,7 +82,7 @@ progress::-moz-progress-bar {background:var(--green)}
 .track small {font-size:10px;display:block;margin-top:10px}
 .event,.leader,.game {gap:13px;font-size:13px;color:var(--muted)}
 .event .person,.leader .person {font-size:14px}
-.event>div>div,.chase>div {margin-top:3px;color:var(--muted)}
+.event>div>div,.recordEvent>div {margin-top:3px;color:var(--muted)}
 .event time,.leader b {margin-left:auto;white-space:nowrap;font-size:12px}
 .medal {display:grid;place-items:center;border-radius:50%;width:36px;height:36px;flex-shrink:0}
 .mini {margin:14px 20px 0}
@@ -132,7 +133,7 @@ p {color:var(--muted);line-height:1.65}
   nav a {padding:10px}
   .crest {right:8%}
   .grid {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-  .panelHeading,.event,.watch,.chase,.game,.leader {padding-inline:16px}
+  .panelHeading,.event,.watch,.recordEvent,.game,.leader {padding-inline:16px}
   .scores {gap:18px}
   .scores>div+div {padding-left:18px}
   .game {grid-template-columns:1fr 1.5fr 1fr 15px}

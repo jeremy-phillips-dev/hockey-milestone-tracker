@@ -45,30 +45,6 @@ def targets(pid, totals, rules):
                    priority=priority, eta=round(eta, 1) if eta else None)
 
 
-def chases(totals, eligible):
-    for stat in ('goals', 'assists', 'points', 'games', 'wins', 'shutouts'):
-        values = sorted((x[stat] for x in totals.values() if x[stat]), reverse=True)
-        for pid in sorted(eligible):
-            value = totals[pid][stat]
-            if not value:
-                continue
-            seen = set()
-            for rank in (1, 3, 5, 10):
-                if rank > len(values):
-                    continue
-                threshold = values[rank - 1]
-                if threshold in seen or threshold < value:
-                    continue
-                seen.add(threshold)
-                if threshold == value and (rank != 1 or values.count(value) == 1):
-                    continue
-                goal = threshold + (threshold == value)
-                action = ('break the record' if threshold == value else 'tie the record' if rank == 1
-                          else f'enter the top {rank}')
-                if goal - value <= 10:
-                    yield dict(id=pid, stat=stat, value=value, target=goal, need=goal-value, action=action)
-
-
 def team_delta(game):
     # CMHA also lists administrative 1–0 and 0–0 results without a box.
     shutout = game['ga'] == 0 and not game.get('defaulted') and not str(game['id']).startswith('unlinked:')
@@ -117,21 +93,16 @@ def rank_changes(before, season, appearances, finals):
             old_high = max(prior.values(), default=0)
             high = max(scores.values(), default=0)
             for pid in sorted(updates):
-                previous = 1 + sum(value > prior[pid] for value in prior.values())
-                rank = 1 + sum(value > scores[pid] for value in scores.values())
-                action = None
-                if rank == 1 and old_high and previous > 1:
+                if not old_high or scores[pid] != high:
+                    continue
+                if prior[pid] < old_high:
                     action = 'tied the record' if list(scores.values()).count(high) > 1 else 'broke the record'
-                elif rank == 1 and list(prior.values()).count(old_high) > 1 and list(scores.values()).count(high) == 1:
+                elif list(prior.values()).count(old_high) > 1 and list(scores.values()).count(high) == 1:
                     action = 'took sole possession of the record'
                 else:
-                    for tier in (3, 5, 10):
-                        if rank <= tier < previous:
-                            action = f'entered the top {tier}'
-                            break
-                if action:
-                    yield dict(id=pid, stat=stat, action=action, target=scores[pid],
-                               day=game['day'], game=game['id'])
+                    continue
+                yield dict(id=pid, stat=stat, action=action, target=scores[pid],
+                           day=game['day'], game=game['id'])
 
 
 def summarize(periods, games, splits, lines, eligible, scope):
@@ -176,9 +147,8 @@ def summarize(periods, games, splits, lines, eligible, scope):
         if pid in eligible:
             watch.extend(targets(pid, row, rules))
     watch.sort(key=lambda x: (x['eta'] or 99999, x['need'], -x['target'], x['id'], x['stat']))
-    races = sorted(chases(totals, eligible), key=lambda x: (x['need'], -x['target']))
     events.sort(key=lambda x: (x['day'], x['game'], x['target']), reverse=True)
-    return dict(team=team, totals=totals, watch=watch, chases=races, events=events, movements=movements[::-1],
+    return dict(team=team, totals=totals, watch=watch, events=events, movements=movements[::-1],
                 latest=finals[-1]['id'] if finals else None)
 
 
@@ -195,9 +165,6 @@ def reports(scope, summary, names, eligible, latest, upcoming):
         pre.append(f"• {names[item['id']]} — {item['need']} away from {item['target']} {stat}")
     if pre[-1] == 'MILESTONE WATCH':
         pre.append('No close targets in this scope.')
-    for race in summary['chases'][:3]:
-        unit = race['stat'].removesuffix('s') if race['need'] == 1 else race['stat']
-        pre.append(f"• {names[race['id']]} — {race['need']} more {unit} to {race['action']}")
     if latest:
         post.append(f"{latest['day']} · Raiders {latest['gf']}–{latest['ga']} {latest['opponent']}")
         for item in summary['events']:

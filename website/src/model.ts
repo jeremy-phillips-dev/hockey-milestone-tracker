@@ -18,7 +18,7 @@ export type Achievement = { id: string; stat: string; target: number; day: strin
 export type Summary = {
   totals: Record<string, Stats>; team: Stats; events: Achievement[]; watch: Watch[]
   movements: (Achievement & {action: string})[]
-  chases: (Target & { action: string })[]; reports: Record<'pregame' | 'postgame' | 'full', string>
+  reports: Record<'pregame' | 'postgame' | 'full', string>
   records: Record<string, { value: number; holders: { id: string; detail: string }[] }>
   personal: Record<string, Stats>; opponents: Record<string, Stats>
 }

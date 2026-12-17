@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { CalendarDays, ChevronRight, Crosshair, Flag, Medal, Trophy } from 'lucide-react'
+import { CalendarDays, ChevronDown, ChevronRight, ChevronUp, Crosshair, Medal, Trophy } from 'lucide-react'
 import { Achievements, Empty, Filters, Panel, Person, RankChanges, Watches } from './components'
-import { date, labels, name, number, rank, record, statNames, useBook } from './model'
+import { date, name, rank, record, statNames, useBook, type Watch } from './model'
 
 function Hero() {
   const { data, scope } = useBook()
@@ -41,41 +41,24 @@ function Leaders() {
   </Panel>
 }
 
-function Chases() {
-  const { summary } = useBook()
-  return <Panel title="Record chases" icon={<Flag/>}>
-    {!summary.chases.length && <Empty>No active players within ten of a new top spot.</Empty>}
-    {summary.chases.map(c => <div className="chase" key={`${c.id}:${c.stat}:${c.target}`}>
-      <Person id={c.id}/><div>{c.need} more {c.need === 1 ? c.stat.replace(/s$/, '') : c.stat} to {c.action}</div>
-    </div>)}
-  </Panel>
-}
-
 export function Dashboard() {
-  const { summary, data, scope } = useBook()
+  const { summary, data } = useBook()
   const recent = summary.events.filter(e => e.id === 'team' || data.eligible.includes(e.id))
   return <><Hero/>
     <div className="grid">
-      <div className="stack">
-        <Panel title="Milestone watch" icon={<Crosshair/>} link="milestones">
-          <Watches rows={summary.watch.slice(0, 6)}/>
-        </Panel>
-        <Chases/>
-      </div>
+      <Panel title="Milestone watch" icon={<Crosshair/>} link="milestones">
+        <Watches rows={summary.watch.slice(0, 6)}/>
+      </Panel>
       <div className="stack">
         <Panel title="Recently reached" icon={<Medal/>} link="milestones/reached"><Achievements rows={recent.slice(0, 3)}/></Panel>
         <Leaders/>
-        <Panel title="Team milestones">
-          <p className="inset">{labels[scope]} · {number(summary.team.games || 0)} games · {record(summary.team)}</p>
-          <Watches rows={summary.watch.filter(w => w.id === 'team')}/>
-        </Panel>
       </div>
     </div>
   </>
 }
 
 export function Milestones({ reached }: { reached: boolean }) {
-  const { data, summary } = useBook()
+  const { data, summary, scope } = useBook()
   const [search, set] = useState('')
   const [stat, setStat] = useState('')
   const [priority, setPriority] = useState('')
@@ -92,8 +75,26 @@ export function Milestones({ reached }: { reached: boolean }) {
     {!reached && <select aria-label="Priority" value={priority} onChange={e => setPriority(e.target.value)}>
       <option value="">All priorities</option>{['Imminent','Approaching','On the radar','Tracking'].map(p => <option key={p}>{p}</option>)}
     </select>}
-  </div><div className="grid"><Panel title={reached ? 'Dated achievements' : 'Milestone watch'}>
-    {reached ? <Achievements rows={events}/> : <Watches rows={rows} details/>}</Panel>
-    <div className="stack">{reached ? <RankChanges/> : <Chases/>}<p>Watch includes the team and eligible roster members. See individual profiles for former players.</p></div>
-  </div></>
+  </div><div className={reached ? 'grid' : 'stack'}><Panel title={reached ? 'Dated achievements' : 'Milestone watch'}>
+    {reached ? <Achievements rows={events}/> : <MilestoneWatch key={`${scope}:${stat}:${priority}:${search}`}
+      rows={rows} includeTracking={priority === 'Tracking'}/>}</Panel>
+    {reached && <RankChanges/>}
+  </div><p>Milestones include the team and eligible roster members. See individual profiles for former players.</p></>
+}
+
+function MilestoneWatch({ rows, includeTracking }: { rows: Watch[]; includeTracking: boolean }) {
+  const [expanded, setExpanded] = useState(false)
+  const closest = rows.filter(w => includeTracking || w.priority !== 'Tracking').slice(0, 15)
+  return <>
+    {!expanded && rows.length > 0 && !closest.length
+      ? <Empty>Only long-term milestones match this selection.</Empty>
+      : <Watches rows={expanded ? rows : closest} details/>}
+    {rows.length > closest.length && <button className="more watchToggle" aria-expanded={expanded}
+      onClick={event => {
+        if (expanded) event.currentTarget.closest('section')?.scrollIntoView()
+        setExpanded(!expanded)
+      }}>
+      {expanded ? <>Show less <ChevronUp size={16}/></> : <>Show all milestones <ChevronDown size={16}/></>}
+    </button>}
+  </>
 }

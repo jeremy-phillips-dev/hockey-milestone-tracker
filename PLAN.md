@@ -98,7 +98,7 @@ This is a proposed layout, not a list of existing files. Add `.gitignore` rules 
 | --- | --- |
 | Player games | 100, then every 50 |
 | Goals or points | 100, then every 50 |
-| Assists | 50, then every 50 |
+| Assists | 100, then every 50 |
 | Penalty minutes | 50, 100, then every 100 |
 | Seasons played | Every 5 distinct seasons with an appearance |
 | Goalie games | 10, 25, 50, 100, then every 50 |

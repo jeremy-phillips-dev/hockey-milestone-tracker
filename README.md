@@ -1,6 +1,8 @@
 # Raiders hockey milestone tracker
 
-See [PLAN.md](PLAN.md) for decisions and the session handoff. Use Linux, Python 3.11+ and SQLite 3.39+.
+See [PLAN.md](PLAN.md) for the handoff and [DATA_NOTES.md](DATA_NOTES.md) for franchise history and source discrepancies. Use Linux, Python 3.11+ and SQLite 3.39+.
+
+If a local production build already exists, run `python3 -m http.server 4173 --bind 127.0.0.1 --directory website/dist` and open [the local dashboard](http://127.0.0.1:4173/). For a fresh checkout, follow the import and website steps below.
 
 ```sh
 python3 -m venv .venv

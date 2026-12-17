@@ -1,10 +1,10 @@
 # Raiders Hockey Record Book — project plan and session handoff
 
-**Status (2026-12-16): Importer, milestone engine and responsive site built. Historical backfill and reconciliation in progress.**
+**Status (2026-12-16, Calgary): Phases 1–3 complete. Phase 4 workflow implemented and checked locally. GitHub activation and the first public deployment are pending.**
 
 Work inside `/home/jerm/src/hockey-milestone-tracker` only. Preserve the user's untracked `logo-home.JPG`. See README for importer commands. Local data is ignored by Git.
 
-**Resume here:** Check `data/download.log` and `data/rebuild.log` and whether the downloader is still running before resuming. Run `python3 -m importer.download` if interrupted, then `python3 -m importer.build`. Inspect `data/validation.txt`, especially season 60 for player 127131. Do not announce a 500-point milestone until reconciled.
+**Resume here:** The full backfill is finished. Read [DATA_NOTES.md](DATA_NOTES.md) for coverage and outstanding player questions. The latest build is `website/dist/`; preview it with `python3 -m http.server 4173 --bind 127.0.0.1 --directory website/dist` from the repo root. See [README.md](README.md) for refresh and release instructions. Next: confirm permission to push, configure Pages and run the workflow on `main`. Record the actual public URL after a successful deployment.
 
 At the end of each session, update the status, check off completed tasks, and append a short handoff with commands run, validation results, unresolved issues and the next concrete step.
 
@@ -78,15 +78,15 @@ This is a proposed layout, not a list of existing files. Add `.gitignore` rules 
 - [x] Inventory regular/playoff periods, years, team names, divisions, source IDs, URLs and inclusion decisions.
 - [x] Build parser fixtures for current, historical, playoff and non-Raiders pages. Verify selectors and player IDs.
 - [x] Create SQLite schema for history and source provenance. Team names are stored per period; alias decisions live in config.
-- [ ] Import eligible rosters, skater and goalie totals, standings, schedules, final results and available box scores. Use stable CMHA IDs rather than names or jersey numbers. Review suspected duplicate profiles manually; preserve source mappings.
-- [ ] Make reimports safe: rerunning the same data must not change totals, and a corrected result must replace the earlier version. Do not add season totals to the individual games they summarize.
-- [ ] Validate points against goals plus assists, scope sums, team records, player totals and game coverage. Compare game sums with season totals where complete. Test team exclusions, multiple rows, roster changes, goalie appearances, missing stats and corrected results.
-- [ ] Report coverage by season and source: included/excluded names, earliest verified data, missing games, partial lineups, identity conflicts and discrepancies. Use season totals when game logs are incomplete; do not invent dates, streaks or records.
+- [x] Import all eligible periods, rosters, skaters, goalies, standings, schedules and linked player boxes. Review identity conflicts and preserve source IDs.
+- [x] Rebuild from cached data, including corrected rows. A second full offline build produced byte-identical JSON.
+- [x] Validate points, scope sums, record, player totals, exclusions, goalie appearances and coverage. Compare player lines to period totals and flag conflicts.
+- [x] Report coverage, gaps and decisions in `data/coverage.csv`, `data/sources.csv`, `data/validation.txt` and DATA_NOTES.md.
 - [x] Generate first sortable export and report. Reproduction steps in README. Matthys matches the 436-point profile sample; Leveque needs reconciliation.
 
 ### 2026-12-16 import handoff
 
-`python3 -m unittest discover -v` passed five tests. `python3 -m importer.build` produced `data/report.md`, CSVs and SQLite. All 43 menu entries checked. Include the 25 Raiders periods since 2013/14, including `x - Terra Raiders` (22 shared IDs with each adjacent regular season). Exclude Devils (2008/09–2012/13) despite 20 IDs overlapping the 2013/14 team, and BDR Angers before them. First schedule count: 426 finals, including 19 without box links. Regular-season results match standings. Check playoff 2022 and 2025 result categories, empty 2015 and 2016 playoff player tables, no 2024 playoff games, and deleted profiles. Leveque's team table omits a 5 GP, 11 point row present on his profile in 2021/22. Compare the 28 game lines before making a decision.
+43 periods reviewed, 25 included since 2013/14. The snapshot contains 180 named player profiles with appearances, 26 current players, 426 finals (208–166–52), 405 boxes with named lines, two linked defaults and 19 unlinked results. The strict release gate passed; 115 nonblocking source observations remain in `data/validation.txt`, including incomplete shot counts. Keep Leveque and Hoang alerts paused until the league/team clarifies the profile issues in DATA_NOTES.md. Regular season: 398 GP, 198 wins. Playoffs: 28 GP, 10 wins.
 
 **Exit criterion:** A repeatable import produces Raiders-only totals for all three scopes, with a clear explanation of coverage and unresolved discrepancies. The team can review the first report before website work.
 
@@ -142,7 +142,12 @@ Implementation: React, TypeScript and Vite with scoped components and plain CSS.
 - [x] Scheduled and manual workflow with incremental refresh, season discovery and full rebuild option.
 - [x] Separate raw-page cache and validated SQLite backup artifacts. See README for recovery and retention.
 - [x] Gate publishing on tests, checks for freshness, scope consistency, roster and historical coverage, and a successful browser smoke test. A failure keeps the prior deployment.
-- [ ] Test a manual refresh, repeat run, corrected game, failed import and recovery. Document the public URL and maintenance steps after deployment.
+- [x] Test local refresh, repeat build, correction fixtures, failed release checks, recovery and backup restore.
+- [ ] Run Actions on GitHub, verify hosted refresh and rollback behaviour, and document the public URL.
+
+### 2026-12-16 release handoff
+
+`python3 -m importer.download --refresh` filled the last 31 boxes and refreshed the latest period. `python3 -m importer.build`, `python3 -m importer.book`, `python3 -m importer.validate` passed. The gate caught both incomplete downloads and two default-only boxes before explicit default handling. SQLite backup/restore produced an equivalent book. `python3 -m unittest discover -v` passed 16 tests; `actionlint` passed. `npm --prefix website run build` and `npm --prefix website run smoke` passed. The generated JSON, database and website build are local artifacts. A fresh runner must fetch history. Commits are local on `main`; nothing has been pushed or deployed.
 
 **Exit criterion:** A successful refresh updates the public site automatically; a failed refresh leaves the prior working site available.
 

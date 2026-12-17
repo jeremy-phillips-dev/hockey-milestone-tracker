@@ -94,17 +94,57 @@ def verified_events(pid, before, season, lines, rules):
             value += delta[stat]
 
 
+def rank_changes(before, season, appearances, finals):
+    """Apply the full game together; never rank the first scorer midgame."""
+    if not finals or any(not game['box'] for game in finals):
+        return
+    for stat in ('games', 'points', 'goals', 'assists', 'wins', 'shutouts'):
+        if any(sum(delta[stat] for _, delta in appearances.get(pid, [])) != season.get(pid, Counter())[stat]
+               for pid in season.keys() | appearances.keys()):
+            continue
+        by_game = defaultdict(Counter)
+        for pid, rows in appearances.items():
+            for game, delta in rows:
+                if delta[stat]:
+                    by_game[game['id']][pid] += delta[stat]
+        scores = Counter({pid: row[stat] for pid, row in before.items() if row[stat]})
+        for game in finals:
+            updates = by_game[game['id']]
+            prior = scores.copy()
+            scores.update(updates)
+            old_high = max(prior.values(), default=0)
+            high = max(scores.values(), default=0)
+            for pid in sorted(updates):
+                previous = 1 + sum(value > prior[pid] for value in prior.values())
+                rank = 1 + sum(value > scores[pid] for value in scores.values())
+                action = None
+                if rank == 1 and old_high and previous > 1:
+                    action = 'tied the record' if list(scores.values()).count(high) > 1 else 'broke the record'
+                elif rank == 1 and list(prior.values()).count(old_high) > 1 and list(scores.values()).count(high) == 1:
+                    action = 'took sole possession of the record'
+                else:
+                    for tier in (3, 5, 10):
+                        if rank <= tier < previous:
+                            action = f'entered the top {tier}'
+                            break
+                if action:
+                    yield dict(id=pid, stat=stat, action=action, target=scores[pid],
+                               day=game['day'], game=game['id'])
+
+
 def summarize(periods, games, splits, lines, eligible, scope):
     rules = RULES['playoffs' if scope == 'playoffs' else 'player']
     team_rules = RULES['playoff_team' if scope == 'playoffs' else 'team']
     totals = defaultdict(Counter)
     years = defaultdict(set)
-    events, finals = [], []
+    events, finals, movements = [], [], []
     team = Counter()
     for period in periods:
         if scope != 'combined' and period['scope'] != scope:
             continue
         sid, year = period['id'], period['start_year']
+        movements.extend(rank_changes(totals, splits[sid], lines[sid],
+                                      [g for g in games[sid] if g['gf'] is not None]))
         for game in games[sid]:
             if game['gf'] is None:
                 continue
@@ -136,7 +176,7 @@ def summarize(periods, games, splits, lines, eligible, scope):
     watch.sort(key=lambda x: (x['eta'] or 99999, x['need'], -x['target'], x['id'], x['stat']))
     races = sorted(chases(totals, eligible), key=lambda x: (x['need'], -x['target']))
     events.sort(key=lambda x: (x['day'], x['game'], x['target']), reverse=True)
-    return dict(team=team, totals=totals, watch=watch, chases=races, events=events,
+    return dict(team=team, totals=totals, watch=watch, chases=races, events=events, movements=movements[::-1],
                 latest=finals[-1]['id'] if finals else None)
 
 
@@ -160,7 +200,13 @@ def reports(scope, summary, names, eligible, latest, upcoming):
         post.append(f"{latest['day']} · Raiders {latest['gf']}–{latest['ga']} {latest['opponent']}")
         for item in summary['events']:
             if item['game'] == latest['id'] and item['id'] in eligible | {'team'}:
-                post.append(f"• {names[item['id']]} reached {item['target']} {NAMES.get(item['stat'], item['stat'])}!")
+                unit = NAMES.get(item['stat'], item['stat'])
+                if item['target'] == 1:
+                    unit = unit.removesuffix('s')
+                post.append(f"• {names[item['id']]} reached {item['target']} {unit}!")
+        for item in summary.get('movements', []):
+            if item['game'] == latest['id'] and item['id'] in eligible:
+                post.append(f"• {names[item['id']]} {item['action']} for {item['stat']} ({item['target']})")
     if len(post) <= 1:
         post.append('No verified milestones for the latest game in this scope.')
     return {key: '\n'.join([title, '', *body]) for key, body in

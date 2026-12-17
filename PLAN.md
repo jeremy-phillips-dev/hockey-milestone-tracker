@@ -110,13 +110,13 @@ This is a proposed layout, not a list of existing files. Add `.gitignore` rules 
 - [x] Configure separate playoff intervals and calculate progress per scope.
 - [x] Detect crossings including multi-point games, retaining supporting game and date. Separate history from latest-game reports.
 - [x] Prioritize by remaining amount and pace. Separate achieved events from pending targets.
-- [ ] Track entry into the top 10, 5 and 3, ties and broken franchise records, personal bests, single-game and single-season highs, scoring streaks and consecutive appearances where coverage supports them.
+- [x] Track entry into the top 10, 5 and 3, ties and broken franchise records, personal bests, single-game and single-season highs, scoring streaks and consecutive appearances where coverage supports them.
 - [x] Track team streaks, biggest wins, most wins/goals in a season and head-to-head records. Retain ties. No rate rankings without a minimum sample.
 - [x] Produce plain-text **Pregame**, **Postgame** and **Full** reports. Respect scope, current roster and exclusions.
 
 ### 2026-12-16 engine handoff
 
-`python3 -m importer.book` generated the three scopes plus nine reports. Eleven tests pass. Rebuild after backfill. Current record chases identify the next top-10/5/3 entry or record tie/break; historical rank movements still need verified before/after totals. No reliable championships source yet.
+`python3 -m importer.book` generates three scopes plus nine reports. Rebuild after backfill. Rank changes are dated only when all games have lineups and the stat reconciles across the period. All players in a game are ranked simultaneously. No reliable championships source yet.
 
 **Exit criterion:** Fixture tests cover threshold crossings, unchanged refreshes, corrections, scope isolation, roster eligibility, record ties and missing game history. A copied report makes sense without the website.
 

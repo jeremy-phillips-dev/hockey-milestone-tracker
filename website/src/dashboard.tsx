@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CalendarDays, ChevronRight, Crosshair, Flag, Medal, Trophy } from 'lucide-react'
-import { Achievements, Empty, Filters, Panel, Person, Watches } from './components'
+import { Achievements, Empty, Filters, Panel, Person, RankChanges, Watches } from './components'
 import { date, labels, name, number, rank, record, statNames, useBook } from './model'
 
 function Hero() {
@@ -94,6 +94,6 @@ export function Milestones({ reached }: { reached: boolean }) {
     </select>}
   </div><div className="grid"><Panel title={reached ? 'Dated achievements' : 'Milestone watch'}>
     {reached ? <Achievements rows={events}/> : <Watches rows={rows} details/>}</Panel>
-    <div className="stack"><Chases/><p>Watch includes the team and eligible roster members. See individual profiles for former players.</p></div>
+    <div className="stack">{reached ? <RankChanges/> : <Chases/>}<p>Watch includes the team and eligible roster members. See individual profiles for former players.</p></div>
   </div></>
 }

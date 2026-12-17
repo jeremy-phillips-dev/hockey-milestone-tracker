@@ -53,6 +53,18 @@ export function Achievements({ rows }: { rows: Achievement[] }) {
   </div>)}</div>
 }
 
+export function RankChanges({ id }: { id?: string }) {
+  const { data, summary } = useBook()
+  const rows = summary.movements.filter(m => id ? id === m.id : data.eligible.includes(m.id))
+  if (!rows.length) return null
+  return <Panel title="Leaderboard moves">{rows.slice(0,id ? undefined : 6).map(m =>
+    <div className="chase" key={`${m.id}:${m.game}:${m.stat}`}>
+      <Person id={m.id}/> {m.action} for {m.stat} ({m.target})
+      <div>{date(m.day)}</div>
+    </div>)}
+  </Panel>
+}
+
 export function Reports({ close }: { close: () => void }) {
   const { summary, scope } = useBook()
   const [mode, setMode] = useState<keyof typeof summary.reports>('pregame')

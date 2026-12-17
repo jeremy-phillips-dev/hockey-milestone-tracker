@@ -1,7 +1,7 @@
 import unittest
 from collections import Counter
 
-from .milestones import RULES, chases, crossings, next_target, reports, verified_events
+from .milestones import RULES, chases, crossings, next_target, rank_changes, reports, verified_events
 from .book import records
 
 
@@ -29,6 +29,16 @@ class MilestoneTest(unittest.TestCase):
         races = list(chases(rows, {'x', 'z'}))
         self.assertEqual([(r['id'], r['action'], r['need']) for r in races],
                          [('x', 'break the record', 1), ('z', 'tie the record', 9)])
+
+    def test_rank_changes_require_reconciled_totals_and_respect_simultaneous_scoring(self):
+        before = {'a': Counter(goals=19), 'b': Counter(goals=20)}
+        season = {'a': Counter(goals=2), 'b': Counter(goals=1)}
+        game = dict(id='9', day='2025-02-01', box=True)
+        rows = {pid: [(game, delta.copy())] for pid, delta in season.items()}
+        changes = list(rank_changes(before, season, rows, [game]))
+        self.assertEqual([x['action'] for x in changes], ['tied the record'])
+        season['b']['goals'] = 3
+        self.assertFalse(list(rank_changes(before, season, rows, [game])))
 
     def test_postgame_is_stable_and_latest_only(self):
         summary = dict(watch=[], chases=[], events=[

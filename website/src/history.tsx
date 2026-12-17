@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, ExternalLink } from 'lucide-react'
-import { Achievements, Empty, Filters, Panel, Person, Watches } from './components'
+import { Achievements, Empty, Filters, Panel, Person, RankChanges, Watches } from './components'
 import { columns, date, name, periodsFor, rank, record, statNames, useBook, type Stats } from './model'
 
 export function Players({ leaders }: { leaders: boolean }) {
@@ -80,6 +80,7 @@ export function Profile({ id }: { id: string }) {
       {data.eligible.includes(id) && <Panel title="Next milestones"><Watches rows={summary.watch.filter(w => w.id === id).slice(0,4)}/></Panel>}
       <Panel title="Personal bests">{Object.entries(summary.personal[id] || {}).map(([k,v]) =>
         <div className="pair" key={k}>{k}<b>{v}</b></div>)}{!summary.personal[id] && <Empty>No verified highs available.</Empty>}</Panel>
+      <RankChanges id={id}/>
       <a className="more" href={`https://cmhahockey.com/player/${id}/home/?team=19`}>CMHA profile <ExternalLink size={15}/></a>
     </div></div>
   </>

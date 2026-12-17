@@ -40,8 +40,15 @@ def validate(db, book, *, complete=True, now=None):
             continue
         for field, column in [('games','gp'), ('goals','gf'), ('against','ga')]:
             check(stats.get(field, 0) == standing[column], f'{label}: schedule and standings disagree on {field}')
-        if stats.get('games') and period['id'] not in {'39','41','44'}:
-            check(period['hasStats'], f'{label}: missing player totals')
+        # CMHA has no usable player totals for the 2014–16 playoffs.
+        sid = period['id']
+        if stats.get('games') and sid not in {'39','41','44'}:
+            splits = book['splits'].get(sid, {})
+            # Exported games include both roles, so check role-specific GP at the source.
+            for table, field in (('skater', 'games'), ('goalie', 'goalie_gp')):
+                players = db.execute(f'SELECT pid FROM {table} WHERE season=? AND gp>0', (sid,))
+                check(any(splits.get(pid, {}).get(field, 0) > 0 for pid, in players),
+                      f'{label}: missing {table} totals')
         if period['scope'] == 'regular':
             for field, column in [('wins','w'), ('losses','l'), ('ties','t')]:
                 check(stats.get(field, 0) == standing[column], f'{label}: standings disagree on {field}')

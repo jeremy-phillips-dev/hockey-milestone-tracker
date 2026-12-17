@@ -13,15 +13,18 @@ def write(name, fields, rows):
 def leaders(db, scope):
     return db.execute('''
         WITH selected AS (SELECT id FROM season WHERE scope=? OR ?='combined'),
-        s AS (SELECT pid,sum(gp) gp,sum(g) g,sum(a) a,sum(pts) pts,sum(pim) pim
-              FROM skater WHERE season IN selected GROUP BY pid),
-        k AS (SELECT pid,sum(gp) goalie_gp,sum(w) w,sum(so) so
-              FROM goalie WHERE season IN selected GROUP BY pid)
-        SELECT id,name,coalesce(gp,goalie_gp,0) games,coalesce(g,0) goals,
-               coalesce(a,0) assists,coalesce(pts,0) points,coalesce(pim,0) pim,
-               goalie_gp,w wins,so shutouts
-        FROM named_player LEFT JOIN s ON id=s.pid LEFT JOIN k ON id=k.pid
-        WHERE gp>0 OR goalie_gp>0
+        s AS (SELECT season,pid,sum(gp) gp,sum(g) g,sum(a) a,sum(pts) pts,sum(pim) pim
+              FROM skater WHERE season IN selected GROUP BY season,pid),
+        k AS (SELECT season,pid,sum(gp) goalie_gp,sum(w) w,sum(so) so
+              FROM goalie WHERE season IN selected GROUP BY season,pid),
+        splits AS (SELECT pid,max(coalesce(gp,0),coalesce(goalie_gp,0)) games,
+                          g,a,pts,pim,goalie_gp,w,so
+                   FROM s FULL JOIN k USING (season,pid))
+        SELECT id,name,sum(games) games,coalesce(sum(g),0) goals,coalesce(sum(a),0) assists,
+               coalesce(sum(pts),0) points,coalesce(sum(pim),0) pim,
+               sum(goalie_gp) goalie_gp,sum(w) wins,sum(so) shutouts
+        FROM named_player JOIN splits ON id=pid
+        GROUP BY id,name HAVING sum(games)>0
         ORDER BY points DESC, goals DESC, name, id
     ''', (scope, scope)).fetchall()
 

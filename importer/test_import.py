@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 from bs4 import BeautifulSoup
 
-from . import build, parse, report
+from . import book, build, parse, report
 
 
 def html(fragment):
@@ -50,6 +50,39 @@ class ImportTest(unittest.TestCase):
         db.execute("INSERT INTO goalie VALUES ('3','17',12,6,5,1,45,1)")
         row = report.leaders(db, 'regular')[0]
         self.assertEqual((row['games'], row['goalie_gp'], row['wins']), (12, 12, 6))
+
+    def test_csv_and_book_count_mixed_roles_per_period(self):
+        db = self.snapshot()
+        db.executescript('''
+            INSERT INTO source(key) VALUES ('stats-3');
+            DELETE FROM skater WHERE season='2';
+            INSERT INTO goalie VALUES ('2','17',3,2,1,0,7,1);
+            INSERT INTO goalie VALUES ('3','17',14,8,5,1,45,2);
+        ''')
+        scopes = book.book(db)['scopes']
+        for scope, expected in [('regular', 14), ('playoffs', 3), ('combined', 17)]:
+            row = report.leaders(db, scope)[0]
+            self.assertEqual(row['games'], expected)
+            self.assertEqual(row['games'], scopes[scope]['totals']['17']['games'])
+
+    def test_postgame_uses_last_final_in_each_scope(self):
+        db = self.snapshot()
+        db.executescript('''
+            INSERT INTO source(key) VALUES ('stats-3');
+            INSERT INTO roster(season,pid) VALUES ('3','17');
+            INSERT INTO game(season,id,day,opponent,result,gf,ga) VALUES
+                ('2','8','2025-04-01','Blades','W',2,1),
+                ('3','9','2025-10-01','Wolves','L',1,2);
+            INSERT INTO line VALUES ('8','17',1,1,2,0);
+        ''')
+        scopes = book.book(db)['scopes']
+        for scope in ('regular', 'combined'):
+            self.assertIn('Wolves', scopes[scope]['reports']['postgame'])
+        for mode in ('postgame', 'full'):
+            text = scopes['playoffs']['reports'][mode]
+            self.assertIn('2025-04-01', text)
+            self.assertIn('Blades', text)
+            self.assertIn('Test Player reached 1 goal!', text)
 
     def test_default_entries_remain_auditable_but_are_not_players(self):
         db = self.snapshot()

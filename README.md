@@ -23,7 +23,7 @@ For a full backfill run `python -m importer.download` then `python -m importer.b
 
 `python -m importer.book` reads the snapshot and writes `data/book.json` and nine `data/{combined,regular,playoffs}-{pregame,postgame,full}.txt` reports. Run after each rebuild. Current roster IDs are eligible except `exclude_alerts` and unresolved `reviews` in `config/players.json`. Historical records include former players.
 
-Edit `config/milestones.json` to tune targets. Each list continues at its final interval. Priorities estimate remaining games from scoring pace. A tied ranking uses the number of strictly better totals plus one. A game date requires the available lines for that statistic to match the published period total. A missing box breaks player streaks; recorded hat tricks and game records are limited to available boxes. A postgame message is tied to the latest team game and is regenerated rather than queued or sent.
+Edit `config/milestones.json` to tune targets. Each list continues at its final interval. Priorities estimate remaining games from scoring pace. A tied ranking uses the number of strictly better totals plus one. A game date requires the available lines for that statistic to match the published period total. A missing box breaks player streaks; recorded hat tricks and game records are limited to available boxes. Each postgame report uses the latest completed game in its selected scope and is regenerated rather than queued or sent.
 
 ## Milestone rules
 

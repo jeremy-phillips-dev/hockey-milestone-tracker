@@ -17,7 +17,7 @@ class ReleaseTest(unittest.TestCase):
           CREATE TABLE source(key, retrieved_utc);
           CREATE TABLE season(id, decision);
           CREATE TABLE skater(season,pid,pts,g,a,gp);
-          CREATE TABLE goalie(season,pid);
+          CREATE TABLE goalie(season,pid,gp);
           CREATE TABLE line(pts,g,a);
           INSERT INTO season VALUES('99','include');
         ''')
@@ -32,6 +32,26 @@ class ReleaseTest(unittest.TestCase):
             'updated': self.now.isoformat(),
             'games': [dict(id=str(n), gf=2, box=True) for n in range(426)]
         }
+
+    def test_each_played_period_requires_both_roles_except_historical_gaps(self):
+        period = self.sample['periods'][0]
+        period.update(teamStats={'games': 1, 'ties': 1}, hasStats=True)
+        period['standing'].update(gp=1, t=1)
+        self.sample['splits'] = {'99': {'s': {'games': 1, 'points': 0}, 'g': {'games': 1}}}
+        self.db.execute("INSERT INTO skater VALUES ('99','s',0,0,0,1)")
+        with self.assertRaisesRegex(ValueError, 'missing goalie totals'):
+            validate(self.db, self.sample)
+        self.db.execute("INSERT INTO goalie VALUES ('99','g',1)")
+        with self.assertRaisesRegex(ValueError, 'missing goalie totals'):
+            validate(self.db, self.sample)
+        self.sample['splits']['99']['g']['goalie_gp'] = 1
+        validate(self.db, self.sample)
+        self.db.execute('DELETE FROM skater')
+        with self.assertRaisesRegex(ValueError, 'missing skater totals'):
+            validate(self.db, self.sample)
+        for sid in ('39', '41', '44'):
+            period.update(id=sid, scope='playoffs', hasStats=False)
+            validate(self.db, self.sample)
 
     def test_incomplete_refresh_and_recovery(self):
         self.sample['games'][0]['box'] = False

@@ -160,3 +160,9 @@ After the core releases: “On this day” history, side-by-side player comparis
 Commit `557883e` removed the duplicate Team milestones panel, chase predictions and top 10/5/3 alerts. The dashboard shows six targets alongside Recently reached and Franchise leaders. Upcoming shows up to 15 after filtering. **Show all milestones** sits below the list; **Show less** collapses it and returns to the top. Team goal intervals are 500 for Combined and Regular Season and 50 for Playoffs. See [Milestone rules](README.md#milestone-rules).
 
 Regenerated the book and nine reports with `python3 -m importer.book`. `python3 -m unittest discover` (16 tests), `python3 -m importer.validate`, `npm --prefix website run build` and `npm --prefix website run smoke` passed. Chrome checks at 390 and 1360px confirmed expansion and collapse across all scopes. Next: confirm push permission for Pages deployment.
+
+### 2026-12-16 importer review handoff
+
+Release checks now require both roles in played periods except the 2014–16 playoffs. Removing goalies from an in-memory snapshot blocked all 21 applicable periods. Regenerated CSVs matched website GP across all scopes. `python3 -m importer.book` restored six achievements for playoff game 15746 in the scoped reports.
+
+`python3 -m unittest discover -v` (19 tests), `python3 -m importer.validate`, `npm --prefix website run build` and `npm --prefix website run smoke` passed. Next: confirm push permission for Pages deployment.

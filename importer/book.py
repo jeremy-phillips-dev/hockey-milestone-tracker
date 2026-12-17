@@ -158,8 +158,7 @@ def book(db):
                 years[str(period['start_year'])][pid].update(stats)
         summary.update(records(finals, years, by_game))
         next_game = upcoming if upcoming and scope in ('combined', scope_by_period[upcoming['season']]) else None
-        summary['reports'] = reports(scope, summary, names, eligible,
-            latest if latest and summary['latest'] == latest['id'] else None, next_game)
+        summary['reports'] = reports(scope, summary, names, eligible, games.get(summary['latest']), next_game)
         summaries[scope] = summary
     timestamp = db.execute('SELECT retrieved_utc FROM source WHERE key=?', ('stats-' + current,)).fetchone()[0]
     return dict(periods=periods, players=players, splits=splits, games=list(games.values()),

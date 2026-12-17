@@ -1,4 +1,5 @@
 import csv
+from .milestones import RULES, targets
 from .source import DATA
 
 
@@ -25,20 +26,17 @@ def leaders(db, scope):
     ''', (scope, scope)).fetchall()
 
 
-def watch(rows, active, excluded=()):
+def watch(rows, active, excluded=(), scope='combined'):
+    rules = RULES['playoffs' if scope == 'playoffs' else 'player']
+    # The simple leaderboard CSV has no game-line or season-count columns.
+    rules = {k: v for k, v in rules.items() if k not in ('hats', 'seasons')}
     for row in rows:
         if row['id'] not in active or row['id'] in excluded:
             continue
-        for stat, interval in [('games', 50), ('goals', 50), ('assists', 50),
-                               ('points', 50), ('pim', 100), ('wins', 25), ('shutouts', 5)]:
-            value = row[stat]
-            if value is None or value == 0:
-                continue
-            target = (value // interval + 1) * interval
-            if stat in ('games', 'goals', 'assists', 'points') and value < 25:
-                target = 25
-            if target - value <= 10:
-                yield target - value, row['name'], stat, value, target, row['id']
+        stats = {key: row[key] or 0 for key in rules}
+        for item in targets(row['id'], stats, rules):
+            if item['value'] and item['need'] <= 10:
+                yield item['need'], row['name'], item['stat'], item['value'], item['target'], row['id']
 
 
 def issues(db):
@@ -131,7 +129,7 @@ def export(db, excluded, reviews):
     for scope in ('combined', 'regular', 'playoffs'):
         rows = leaders(db, scope)
         write(scope, 'id name games goals assists points pim goalie_gp wins shutouts', rows)
-        upcoming = sorted(watch(rows, active, excluded))
+        upcoming = sorted(watch(rows, active, excluded, scope))
         write('watch-' + scope, 'needed name stat current target id', upcoming)
         totals = db.execute('''SELECT sum(gp),sum(w),sum(l),sum(t),sum(gf),sum(ga)
             FROM record JOIN season ON season.id=record.season WHERE scope=? OR ?='combined' ''',

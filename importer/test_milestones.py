@@ -1,11 +1,18 @@
 import unittest
 from collections import Counter
 
-from .milestones import RULES, chases, crossings, next_target, rank_changes, reports, verified_events
+from .milestones import RULES, chases, crossings, next_target, rank_changes, reports, team_delta, verified_events
 from .book import records
 
 
 class MilestoneTest(unittest.TestCase):
+    def test_unlinked_default_result_is_not_a_shutout(self):
+        game = dict(id='unlinked:2015:2', result='W', gf=1, ga=0)
+        self.assertEqual(team_delta(game)['wins'], 1)
+        self.assertEqual(team_delta(game)['shutouts'], 0)
+        game['id'] = '8765'
+        self.assertEqual(team_delta(game)['shutouts'], 1)
+
     def test_exact_threshold_overshoot_and_repeat(self):
         marks = RULES['player']['goals']
         self.assertEqual(next_target(75, marks), 100)

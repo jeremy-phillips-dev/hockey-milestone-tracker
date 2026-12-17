@@ -70,9 +70,11 @@ def chases(totals, eligible):
 
 
 def team_delta(game):
+    # CMHA also lists administrative 1–0 and 0–0 results without a box.
+    shutout = game['ga'] == 0 and not str(game['id']).startswith('unlinked:')
     return Counter(games=1, goals=game['gf'], wins=int(game['result'].endswith('W')),
                    losses=int(game['result'].endswith('L')), ties=int(game['result'] == 'T'),
-                   against=game['ga'], shutouts=int(game['ga'] == 0))
+                   against=game['ga'], shutouts=int(shutout))
 
 
 def milestones(pid, stat, previous, delta, marks, game):

@@ -47,8 +47,10 @@ def validate(db, book, *, complete=True, now=None):
                 check(stats.get(field, 0) == standing[column], f'{label}: standings disagree on {field}')
     check(sum(g['gf'] is not None for g in book['games']) >= 426, 'Unexpected loss of team results')
     if complete:
+        check(sum(g['box'] or g.get('defaulted', False) for g in book['games']) >= 407,
+              'Unexpected loss of historical box links')
         missing = [g['id'] for g in book['games'] if g['gf'] is not None and not g['box']
-                   and not g['id'].startswith('unlinked:')]
+                   and not g.get('defaulted') and not g['id'].startswith('unlinked:')]
         check(not missing, f'Missing linked game lines: {missing[:10]} ({len(missing)} total)')
         checked = datetime.fromisoformat(book['updated'])
         check(timedelta(minutes=-5) <= now - checked < timedelta(hours=24), 'Current stats fetch is stale')

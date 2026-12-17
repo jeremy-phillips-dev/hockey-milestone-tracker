@@ -121,10 +121,10 @@ export function History({ id }: { id?: string }) {
       <p className="inset">{selected.boxes} boxes for {selected.teamStats.games || 0} finals · {selected.hasStats ? 'Player totals available' : 'No player appearances recorded'}</p>
       {!games.length && <Empty>No games listed.</Empty>}
       {games.map(g => <div className="game" key={g.id}><time>{date(g.day)}</time>
-        <b>{g.side === 'HOME' ? 'vs' : 'at'} {g.opponent}</b>
+        <b>{g.side === 'HOME' ? 'vs' : 'at'} {g.opponent}{g.defaulted ? ' (default)' : ''}</b>
         {g.gf === null ? <span>{g.status} · {g.clock}</span> : <strong className={g.result.endsWith('W') ? 'selected' : ''}>
           {g.result} {g.gf}–{g.ga}</strong>}
-        {g.box ? <a aria-label="View box score" href={`https://cmhahockey.com/game/${g.id}/team-stats`}><ExternalLink size={15}/></a> : <span/>}
+        {g.box || g.defaulted ? <a aria-label="View box score" href={`https://cmhahockey.com/game/${g.id}/team-stats`}><ExternalLink size={15}/></a> : <span/>}
       </div>)}
     </Panel><div className="stack"><Panel title="Season comparison">
       <div className="scroll"><table><thead><tr><th>Season</th><th>W–L–T</th><th>PTS</th><th>GF</th><th>GA</th></tr></thead>

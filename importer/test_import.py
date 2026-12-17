@@ -51,6 +51,12 @@ class ImportTest(unittest.TestCase):
         row = report.leaders(db, 'regular')[0]
         self.assertEqual((row['games'], row['goalie_gp'], row['wins']), (12, 12, 6))
 
+    def test_default_entries_remain_auditable_but_are_not_players(self):
+        db = self.snapshot()
+        db.execute("UPDATE player SET name='Defaulted Game'")
+        self.assertEqual(report.leaders(db, 'combined'), [])
+        self.assertEqual(db.execute('SELECT count(*) FROM skater').fetchone()[0], 2)
+
     def test_missing_shots_flagged_and_corrected(self):
         db = self.snapshot()
         db.execute("INSERT INTO game(season,id,gf,ga,result) VALUES ('3','8',2,3,'L')")

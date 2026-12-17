@@ -10,7 +10,7 @@ export type Period = {
 }
 export type Game = {
   id: string; day: string; clock: string; rink: string; season: string; side: string; opponent: string
-  gf: number | null; ga: number | null; result: string; box: boolean; status: string
+  gf: number | null; ga: number | null; result: string; box: boolean; defaulted: boolean; status: string
 }
 export type Target = { id: string; stat: string; value: number; target: number; need: number }
 export type Watch = Target & { priority: string; eta: number | null }

@@ -12,6 +12,8 @@ class MilestoneTest(unittest.TestCase):
         self.assertEqual(team_delta(game)['shutouts'], 0)
         game['id'] = '8765'
         self.assertEqual(team_delta(game)['shutouts'], 1)
+        game['defaulted'] = True
+        self.assertEqual(team_delta(game)['shutouts'], 0)
 
     def test_exact_threshold_overshoot_and_repeat(self):
         marks = RULES['player']['goals']

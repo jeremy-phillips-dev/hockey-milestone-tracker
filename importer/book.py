@@ -29,6 +29,8 @@ def load_splits(db, players):
 
 def load_lines(db, players, games, splits):
     by_game = defaultdict(group)
+    defaults = {r[0] for r in db.execute('''SELECT game FROM line JOIN player ON player.id=line.pid
+        GROUP BY game HAVING min(lower(name) IN ('default game','defaulted game'))=1''')}
     for row in db.execute('SELECT * FROM line'):
         if row['pid'] in players:
             by_game[row['game']][row['pid']].update(games=1, goals=row['g'], assists=row['a'],
@@ -46,6 +48,7 @@ def load_lines(db, players, games, splits):
         sid = game['season']
         entries = by_game[game['id']]
         game['box'] = bool(entries)
+        game['defaulted'] = game['id'] in defaults
         for pid, delta in entries.items():
             lines[sid][pid].append((game, delta))
             if delta['hats']:
@@ -141,6 +144,7 @@ def book(db):
     names = {pid: p['name'] for pid, p in players.items()}
     names['team'] = 'Raiders'
     summaries = {}
+    scope_by_period = {p['id']: p['scope'] for p in periods}
     for scope in SCOPES:
         summary = summarize(periods, by_period, splits, lines, eligible, scope)
         years = defaultdict(group)
@@ -153,8 +157,9 @@ def book(db):
             for pid, stats in splits[sid].items():
                 years[str(period['start_year'])][pid].update(stats)
         summary.update(records(finals, years, by_game))
+        next_game = upcoming if upcoming and scope in ('combined', scope_by_period[upcoming['season']]) else None
         summary['reports'] = reports(scope, summary, names, eligible,
-            latest if latest and summary['latest'] == latest['id'] else None, upcoming)
+            latest if latest and summary['latest'] == latest['id'] else None, next_game)
         summaries[scope] = summary
     timestamp = db.execute('SELECT retrieved_utc FROM source WHERE key=?', ('stats-' + current,)).fetchone()[0]
     return dict(periods=periods, players=players, splits=splits, games=list(games.values()),

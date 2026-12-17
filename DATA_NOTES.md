@@ -12,7 +12,7 @@ Use the CMHA team 19 [season menu](https://cmhahockey.com/team/19/home). The 43 
 
 ## Review queue
 
-Six schedule entries have a 1–0 or 0–0 result with no box link. They count for W–L–T but not as verified shutouts. The remaining seven zero-against results match the seven shutouts credited by the goalie tables in the first import.
+Six schedule entries have a 1–0 or 0–0 result with no box link. They count for W–L–T but not as verified shutouts. Of 407 linked boxes, 405 have player lines. [8085](https://cmhahockey.com/game/8085/team-stats) and [9286](https://cmhahockey.com/game/9286/team-stats) have only `Default Game` and `Defaulted Game` placeholders. The latter accounts for one of the seven CMHA goalie shutouts. The record book counts six after excluding that default.
 
 `config/players.json` holds alert exclusions, reviews and confirmed ID mappings. Keep questionable identities separate; update `aliases` with the older string ID as key and the retained ID as value only after confirmation. Remove a resolved review and rebuild from the cache. If aliases share a game or a season, reconcile the raw rows before publishing. Deleted and default-game placeholders stay in SQLite for auditing but are omitted from the public directory, rankings and alerts.
 

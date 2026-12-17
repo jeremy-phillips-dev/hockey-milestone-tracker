@@ -1,6 +1,7 @@
 """Rebuild a complete local snapshot from cached sources, without network access."""
 import json
 import sqlite3
+import fcntl
 from datetime import datetime, timezone
 
 from . import parse
@@ -79,6 +80,12 @@ def populate(db):
 
 
 def build():
+    with (DATA / 'build.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        rebuild_snapshot()
+
+
+def rebuild_snapshot():
     from .report import export
     temp = DATA / 'snapshot.tmp'
     temp.unlink(missing_ok=True)

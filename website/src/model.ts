@@ -40,7 +40,7 @@ export const statNames: Record<string, string> = {
   hats: 'Recorded hat tricks', seasons: 'Seasons', goalie_gp: 'Goalie games', wins: 'Wins', shutouts: 'Shutouts'
 }
 export const columns: Record<string, string> = {
-  games: 'GP', goals: 'G', assists: 'A', points: 'PTS', pim: 'PIM', seasons: 'Seasons',
+  games: 'GP', goals: 'G', assists: 'A', points: 'PTS', ppg: 'P/GP', pim: 'PIM', seasons: 'Seasons',
   goalie_gp: 'GP', wins: 'W', shutouts: 'SO', hats: 'HT'
 }
 export function periodsFor(data: Book, scope: Scope) {

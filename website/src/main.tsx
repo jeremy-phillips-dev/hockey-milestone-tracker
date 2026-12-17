@@ -11,14 +11,14 @@ import { History, Players, Profile, Records } from './history'
 import { Reports } from './components'
 
 const pages = { dashboard: 'Dashboard', milestones: 'Milestones', players: 'Players',
-  leaders: 'Leaderboards', records: 'Records', history: 'Team history' }
+  records: 'Records', history: 'Team history' }
 
 function App({ data }: { data: Book }) {
   const [route, setRoute] = useState(location.hash.slice(1))
   const [scope, setScope] = useState<Scope>('combined')
   const [report, setReport] = useState(false)
   const [menu, setMenu] = useState(false)
-  const [page, id] = (route || 'dashboard').split('/')
+  const [page, id] = (route === 'leaders' ? 'players' : route || 'dashboard').split('/')
   useEffect(() => {
     function navigate() {
       setRoute(location.hash.slice(1)); setMenu(false); setReport(false); window.scrollTo(0,0)
@@ -43,7 +43,7 @@ function App({ data }: { data: Book }) {
         <button className="button" onClick={() => setReport(true)}><ClipboardList size={17}/><span>Team report</span></button>
       </div>
       {page === 'milestones' ? <Milestones reached={id === 'reached'}/> :
-        page === 'players' || page === 'leaders' ? <Players key={page} leaders={page === 'leaders'}/> :
+        page === 'players' ? <Players key={id} franchiseStat={id}/> :
         page === 'player' ? <Profile key={id + scope} id={id}/> : page === 'records' ? <Records/> :
         page === 'history' ? <History id={id}/> : <Dashboard/>}
     </main>

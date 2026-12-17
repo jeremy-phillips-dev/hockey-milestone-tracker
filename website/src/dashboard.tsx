@@ -32,7 +32,7 @@ function Leaders() {
   const { summary } = useBook()
   const [stat, set] = useState('points')
   const ids = Object.keys(summary.totals).sort((a, b) => summary.totals[b][stat] - summary.totals[a][stat])
-  return <Panel title="Franchise leaders" icon={<Trophy/>} link="leaders">
+  return <Panel title="Franchise leaders" icon={<Trophy/>} link={`players/${stat}`}>
     <div className="tabs mini">{['points', 'goals', 'assists', 'games'].map(key =>
       <button key={key} aria-pressed={stat === key} onClick={() => set(key)}>{statNames[key]}</button>)}</div>
     {ids.filter(id => summary.totals[id][stat]).slice(0, 5).map(id => <div className="leader" key={id}>

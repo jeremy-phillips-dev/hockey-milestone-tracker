@@ -127,7 +127,7 @@ Use the green, silver and black Viking logo, bold numbers, readable tables and p
 - [x] Dashboard: banner, fixture, milestone watch, recent achievements, leaders, team stats and freshness.
 - [x] Searchable and filterable milestones with scoped progress and priorities.
 - [x] Current and former player profiles, career splits, season charts, records, rankings and history.
-- [x] Sortable skater/goalie leaderboards, active filter, records and record chases.
+- [x] Players combines the roster and rankings. Default: active roster by points. Franchise Leaders links open all players by selected stat. P/GP uses unrounded totals for sorting; zero-game players are unranked.
 - [x] Season browser, standings, results, comparisons, coverage and links to CMHA.
 - [x] Selectable reports and clipboard fallback.
 - [x] Production build and Chrome smoke tests at 320, 390 and 1360px. Exercised report copy, Escape, mobile menu, scopes, profiles, tables and empty search. See README.

@@ -3,30 +3,44 @@ import { ArrowDown, ArrowUp, ExternalLink } from 'lucide-react'
 import { Achievements, Empty, Filters, Panel, Person, RankChanges, Watches } from './components'
 import { columns, date, name, periodsFor, rank, record, statNames, useBook, type Stats } from './model'
 
-export function Players({ leaders }: { leaders: boolean }) {
+export function Players({ franchiseStat }: { franchiseStat?: string }) {
   const { data, summary } = useBook()
+  const initial = franchiseStat && ['points','goals','assists','games'].includes(franchiseStat) ? franchiseStat : null
   const [search, setSearch] = useState('')
-  const [active, setActive] = useState(true)
+  const [active, setActive] = useState(!initial)
   const [goalies, setGoalies] = useState(false)
-  const [sort, setSort] = useState(leaders ? 'points' : 'name')
-  const [desc, setDesc] = useState(leaders)
-  const keys = goalies ? ['goalie_gp', 'wins', 'shutouts', 'seasons'] : ['games','goals','assists','points','pim','hats','seasons']
+  const [sort, setSort] = useState(initial ?? 'points')
+  const [desc, setDesc] = useState(true)
+  const keys = goalies ? ['goalie_gp', 'wins', 'shutouts', 'seasons'] : ['games','goals','assists','points','ppg','pim','hats','seasons']
   const totals = summary.totals
-  const ids = Object.keys(data.players).filter(id => {
+  const played = (id: string) => !!totals[id]?.[keys[0]]
+  function value(id: string, key: string) {
+    const row = totals[id]
+    return key === 'ppg' ? row.points / row.games : row[key]
+  }
+  const roster = Object.keys(data.players).filter(id => {
     const p = data.players[id]
-    return (!active || p.active) && (leaders ? totals[id]?.games : totals[id]?.games || p.active) &&
-      (!goalies || totals[id]?.goalie_gp || (!leaders && p.role === 'Goalie')) &&
-      `${p.name} #${p.jersey ?? ''}`.toLowerCase().includes(search.toLowerCase().trim())
+    return (!active || p.active) && (played(id) || (p.active && (!goalies || p.role === 'Goalie')))
   }).sort((a, b) => {
     const byName = name(data, a).localeCompare(name(data, b))
-    const diff = sort === 'name' ? byName : (totals[a]?.[sort] || 0) - (totals[b]?.[sort] || 0)
-    return (desc ? -diff : diff) || byName
+    if (sort === 'name') return desc ? -byName : byName
+    if (!played(a) || !played(b)) return Number(played(b)) - Number(played(a)) || byName
+    return (desc ? -1 : 1) * (value(a, sort) - value(b, sort)) || byName
   })
+  // Search narrows the list without changing a player's rank within the roster.
+  const ranks = new Map<number, number>()
+  if (sort !== 'name') roster.forEach((id, i) => {
+    if (!played(id)) return
+    const score = value(id, sort)
+    if (!ranks.has(score)) ranks.set(score, i + 1)
+  })
+  const ids = roster.filter(id => `${name(data,id)} #${data.players[id].jersey ?? ''}`
+    .toLowerCase().includes(search.toLowerCase().trim()))
   function by(key: string) {
     setDesc(sort === key ? !desc : key !== 'name')
     setSort(key)
   }
-  return <><h1>{leaders ? 'Leaderboards' : 'Players'}</h1>
+  return <><h1>Players</h1>
     <div className="tools"><Filters value={search} set={setSearch} placeholder="Player name or number"/>
       <div className="tabs">
         <button aria-pressed={active} onClick={() => setActive(true)}>Active roster</button>
@@ -40,16 +54,20 @@ export function Players({ leaders }: { leaders: boolean }) {
     <Panel title={`${ids.length} ${goalies ? 'goalies' : 'players'}`}>
       <div className="scroll"><table><thead><tr>
         {['name', ...keys].map(key => <th key={key} aria-sort={sort === key ? (desc ? 'descending' : 'ascending') : 'none'}>
-          <button onClick={() => by(key)} title={statNames[key]}>{columns[key] || 'Player'}
+          {key === 'name' && <small>Rank</small>}
+          <button onClick={() => by(key)} title={key === 'ppg' ? 'Points per game' : statNames[key]}>{columns[key] || 'Player'}
             {sort === key && (desc ? <ArrowDown size={14}/> : <ArrowUp size={14}/>)}</button></th>)}
-      </tr></thead><tbody>{ids.map((id,i) => <tr key={id}>
-        <td>{leaders && <small>{sort === 'name' ? i+1 : ids.findIndex(other => totals[id][sort] === totals[other][sort]) + 1}</small>}
+      </tr></thead><tbody>{ids.map(id => <tr key={id}>
+        <td><small>{played(id) && sort !== 'name' ? ranks.get(value(id, sort)) : '–'}</small>
+          {data.players[id].jersey != null && <span className="shirt">#{data.players[id].jersey}</span>}
           <Person id={id}/>{!!data.players[id].active && <span className="dot" title="Current roster"/>}</td>
-        {keys.map(key => <td className={key === sort ? 'selected' : ''} key={key}>{totals[id]?.[key] ?? '–'}</td>)}
+        {keys.map(key => <td className={key === sort ? 'selected' : ''} key={key}>
+          {!played(id) ? (key === keys[0] ? 0 : '–') : key === 'ppg' ? value(id,key).toFixed(2) : value(id,key)}
+        </td>)}
       </tr>)}</tbody></table></div>
       {!ids.length && <Empty>No matching players.</Empty>}
     </Panel>
-    <p><span className="dot"/> Current roster · GP = games played · {goalies ? 'SO = shutouts' : 'PIM = penalty minutes · HT = recorded hat tricks'} · Select a player to see career details.</p>
+    <p><span className="dot"/> Current roster · GP = games played · {goalies ? 'SO = shutouts' : 'P/GP = points per game · PIM = penalty minutes · HT = recorded hat tricks'} · Select a player to see career details.</p>
   </>
 }
 

@@ -98,7 +98,8 @@ table {border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}
 th,td {padding:13px 16px;border-bottom:1px solid var(--line)}
 th {color:var(--muted);font-size:12px}
 td:first-child,th:first-child {position:sticky;left:0;text-align:left;background:var(--panel)}
-td small {display:inline-block;width:33px;color:var(--muted)}
+td small,th small,.shirt {display:inline-block;width:42px;color:var(--muted)}
+.shirt {width:35px;color:var(--green);font-size:12px;font-weight:650}
 .dot {display:inline-block;background:var(--green);width:6px;height:6px;border-radius:50%;margin:0 6px 2px}
 .numbers,.recordGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;margin-bottom:24px}
 .numbers>div {background:var(--panel);border-radius:11px;padding:18px}
@@ -181,7 +182,8 @@ p {color:var(--muted);line-height:1.65}
   .tools,.numbers {gap:8px}
   td,th {padding:12px 10px;font-size:12px}
   td .person {font-size:12px;white-space:normal;max-width:33vw}
-  td small {width:25px}
+  td small,th small {width:34px;font-size:9px}
+  .shirt {width:27px;font-size:10px}
   .game {font-size:12px}
   .toolbar .tabs>* {padding:8px 2.1vw}
   dialog {padding:16px}

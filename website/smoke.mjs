@@ -26,19 +26,26 @@ try {
     const copy = await page.evaluate(() => navigator.clipboard.readText())
     assert.ok(copy.includes('Regular season') && copy.includes('MILESTONE WATCH'))
     await page.keyboard.press('Escape')
-    for (const [label, heading] of [['Players', 'Players'], ['Leaderboards', 'Leaderboards'], ['Milestones','Milestones'], ['Records','Record book'], ['Team history','Team history']]) {
+    await button('Goals').click()
+    await page.locator('.panel').filter({hasText: 'Franchise leaders'}).getByText('View all').click()
+    await page.locator('th[aria-sort="descending"]').getByText('G', {exact:true}).waitFor()
+    assert.equal(await button('All players').getAttribute('aria-pressed'), 'true')
+    for (const [label, heading] of [['Players', 'Players'], ['Milestones','Milestones'], ['Records','Record book'], ['Team history','Team history']]) {
       if (width < 990) await button('Navigation').click()
       await page.locator('nav').getByText(label).click()
       await page.getByRole('heading', { name: heading, exact: true }).first().waitFor()
       await checkWidth()
       if (label === 'Players') {
+        assert.equal(await button('Active roster').getAttribute('aria-pressed'), 'true')
+        await page.locator('th[aria-sort="descending"]').getByText('PTS').waitFor()
+        await button('P/GP').click()
+        await button('Goalies').click()
+        await page.locator('table th').last().click()
+        await button('Scoring').click()
         await page.locator('td .person').first().click()
         await page.getByText('Season by season').waitFor()
         await button('Playoffs').click()
         await checkWidth()
-      } else if (label === 'Leaderboards') {
-        await button('Goalies').click()
-        await page.locator('table th').last().click()
       } else if (label === 'Milestones') {
         await page.getByRole('link', {name:'Reached'}).click()
         await page.locator('input').fill('_no_match_')

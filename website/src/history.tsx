@@ -28,8 +28,10 @@ export function Players({ leaders }: { leaders: boolean }) {
   }
   return <><h1>{leaders ? 'Leaderboards' : 'Players'}</h1>
     <div className="tools"><Filters value={search} set={setSearch} placeholder="Player name or number"/>
-      <div className="tabs">{['All players','Active roster'].map((label, i) =>
-        <button key={label} aria-pressed={!!i === active} onClick={() => setActive(!!i)}>{label}</button>)}</div>
+      <div className="tabs">
+        <button aria-pressed={active} onClick={() => setActive(true)}>Active roster</button>
+        <button aria-pressed={!active} onClick={() => setActive(false)}>All players</button>
+      </div>
       <div className="tabs">{['Scoring','Goalies'].map((label, i) =>
         <button key={label} aria-pressed={!!i === goalies} onClick={() => {
           setGoalies(!!i); setSort(i ? 'wins' : 'points'); setDesc(true)

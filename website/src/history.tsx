@@ -6,7 +6,7 @@ import { columns, date, name, periodsFor, rank, record, statNames, useBook, type
 export function Players({ leaders }: { leaders: boolean }) {
   const { data, summary } = useBook()
   const [search, setSearch] = useState('')
-  const [active, setActive] = useState(!leaders)
+  const [active, setActive] = useState(true)
   const [goalies, setGoalies] = useState(false)
   const [sort, setSort] = useState(leaders ? 'points' : 'name')
   const [desc, setDesc] = useState(leaders)

@@ -2,3 +2,6 @@ __pycache__/
 .venv/
 data/
 .pytest_cache/
+website/node_modules/
+website/dist/
+website/public/book.json

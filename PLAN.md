@@ -1,6 +1,6 @@
 # Raiders Hockey Record Book — project plan and session handoff
 
-**Status (2026-12-16): Phase 1 season import complete; game-level backfill and reconciliation in progress.**
+**Status (2026-12-16): Importer, milestone engine and responsive site built. Historical backfill and reconciliation in progress.**
 
 Work inside `/home/jerm/src/hockey-milestone-tracker` only. Preserve the user's untracked `logo-home.JPG`. See README for importer commands. Local data is ignored by Git.
 
@@ -124,13 +124,15 @@ This is a proposed layout, not a list of existing files. Add `.gitignore` rules 
 
 Use the green, silver and black Viking logo, bold numbers, readable tables and progress bars. Proposed palette: green `#006633`, silver `#A1A6AC`, background `#0D1110`, cards `#181E1B`, text `#F5F5F5`, achievement gold `#FBBF24`. Check contrast and pair colour with text labels.
 
-- [ ] **Dashboard:** season record, goals for/against, standings points, next game in Calgary time, upcoming and recent milestones, franchise leaders, report button and last successful update.
-- [ ] **Milestones:** searchable, filterable progress with current value, target, remaining count, priority and scope.
-- [ ] **Players and profiles:** current and historical directory, career splits, season charts, records, team rankings and achievement timeline.
-- [ ] **Leaderboards and record book:** sort and filter skaters and goalies, active vs. all players, franchise records and record chases.
-- [ ] **Team history:** season browser, standings, results, comparisons, data coverage and links back to CMHA.
-- [ ] **Reports:** preview and copy each report type with selectable text if clipboard access fails.
-- [ ] Verify phone and desktop layouts, keyboard navigation, consistent scope switching, long tables and missing/empty/offseason states.
+- [x] Dashboard: banner, fixture, milestone watch, recent achievements, leaders, team stats and freshness.
+- [x] Searchable and filterable milestones with scoped progress and priorities.
+- [x] Current and former player profiles, career splits, season charts, records, rankings and history.
+- [x] Sortable skater/goalie leaderboards, active filter, records and record chases.
+- [x] Season browser, standings, results, comparisons, coverage and links to CMHA.
+- [x] Selectable reports and clipboard fallback.
+- [x] Production build and Chrome smoke tests at 320, 390 and 1360px. Exercised report copy, Escape, mobile menu, scopes, profiles, tables and empty search. See README.
+
+Implementation: React, TypeScript and Vite with scoped components and plain CSS. Native progress bars handle the charts. The static site consumes `data/book.json` at build time. In this workspace Node was bootstrapped locally; use `export PATH="$PWD/data/node-linux-x64/package/bin:$PATH"` at the repo root if Node is not already installed.
 
 **Exit criterion:** A teammate can open the site on a phone, find their Raiders totals in each scope and copy an accurate game-day report without signing in.
 

@@ -23,6 +23,17 @@ For a full backfill run `python -m importer.download` then `python -m importer.b
 
 Edit `config/milestones.json` to tune targets. Each list continues at its final interval. Priorities estimate remaining games from scoring pace. A tied ranking uses the number of strictly better totals plus one. A game date requires the available lines for that statistic to match the published period total. A missing box breaks player streaks; recorded hat tricks and game records are limited to available boxes. A postgame message is tied to the latest team game and is regenerated rather than queued or sent.
 
+## Website
+
+After exporting `data/book.json`, use Node 22.12+ and npm from the repo root:
+
+```sh
+npm --prefix website ci
+npm --prefix website run dev
+```
+
+For a production preview, run `npm --prefix website run build` then `npm --prefix website run preview`. The site is static; only `website/dist/` is intended for hosting. `npm --prefix website run smoke` tests the build with installed Google Chrome at phone and desktop widths. Rebuild after exporting updated data. `website/logo.py` optionally regenerates the optimized crest from `logo-home.JPG` with Pillow.
+
 ## Outputs (ignored by Git)
 
 - `data/raiders.db`: SQLite snapshot rebuilt from `data/cache/`, with `source` provenance and `season` inclusion decisions.

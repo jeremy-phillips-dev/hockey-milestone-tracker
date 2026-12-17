@@ -1,10 +1,10 @@
 # Raiders Hockey Record Book — project plan and session handoff
 
-**Status (2026-12-16): Planning complete. Phase 1 has not started.**
+**Status (2026-12-16): Phase 1 season import complete; game-level backfill and reconciliation in progress.**
 
-Work inside `/home/jerm/src/hockey-milestone-tracker` only. At handoff, the repo contained a minimal `README.md`, the user's untracked `logo-home.JPG`, and this plan. The league pages were reviewed manually. No importer, database, website, automation or deployment exists yet.
+Work inside `/home/jerm/src/hockey-milestone-tracker` only. Preserve the user's untracked `logo-home.JPG`. See README for importer commands. Local data is ignored by Git.
 
-**Resume here:** Start with the Phase 1 season inventory. Determine which seasons belong to the Raiders before calculating any career totals. The first question to answer is **which team names appear under CMHA team ID 19 in each regular season and playoff period?** Record the evidence and any gaps. The user does not know the franchise start year.
+**Resume here:** Check `data/download.log` and `data/rebuild.log` and whether the downloader is still running before resuming. Run `python3 -m importer.download` if interrupted, then `python3 -m importer.build`. Inspect `data/validation.txt`, especially season 60 for player 127131. Do not announce a 500-point milestone until reconciled.
 
 At the end of each session, update the status, check off completed tasks, and append a short handoff with commands run, validation results, unresolved issues and the next concrete step.
 
@@ -74,15 +74,19 @@ This is a proposed layout, not a list of existing files. Add `.gitignore` rules 
 
 ## Phase 1 — Historical data and first report
 
-- [ ] Check current [CMHA robots directives](https://cmhahockey.com/robots.txt) and applicable access terms before automated collection. The general crawl delay was 10 seconds at review. Respect applicable rules, cache responses, space requests across the host and back off on errors.
-- [ ] Discover season links from the team page, recording source ID, season label, regular/playoff type, team name, division, URL, inclusion decision and rationale. Pair playoff periods with the correct season. Flag missing or ambiguous periods.
-- [ ] Build a small set of parser fixtures covering current, historical, playoff and non-Raiders pages. Verify selectors and player IDs before a full backfill.
-- [ ] Create SQLite tables for seasons, teams/aliases, players, roster membership, skater and goalie season splits, games, available player game lines and import metadata. Keep source IDs, URLs and retrieval timestamps for reconciliation.
+- [x] Check [CMHA robots directives](https://cmhahockey.com/robots.txt), cache pages and space requests at least 10 seconds apart.
+- [x] Inventory regular/playoff periods, years, team names, divisions, source IDs, URLs and inclusion decisions.
+- [x] Build parser fixtures for current, historical, playoff and non-Raiders pages. Verify selectors and player IDs.
+- [x] Create SQLite schema for history and source provenance. Team names are stored per period; alias decisions live in config.
 - [ ] Import eligible rosters, skater and goalie totals, standings, schedules, final results and available box scores. Use stable CMHA IDs rather than names or jersey numbers. Review suspected duplicate profiles manually; preserve source mappings.
 - [ ] Make reimports safe: rerunning the same data must not change totals, and a corrected result must replace the earlier version. Do not add season totals to the individual games they summarize.
 - [ ] Validate points against goals plus assists, scope sums, team records, player totals and game coverage. Compare game sums with season totals where complete. Test team exclusions, multiple rows, roster changes, goalie appearances, missing stats and corrected results.
 - [ ] Report coverage by season and source: included/excluded names, earliest verified data, missing games, partial lineups, identity conflicts and discrepancies. Use season totals when game logs are incomplete; do not invent dates, streaks or records.
-- [ ] Generate the first sortable data export or text report: all-time Raiders leaders, franchise record, current roster and a basic upcoming milestone list. Verify a sample against CMHA and document how to reproduce it.
+- [x] Generate first sortable export and report. Reproduction steps in README. Matthys matches the 436-point profile sample; Leveque needs reconciliation.
+
+### 2026-12-16 import handoff
+
+`python3 -m unittest discover -v` passed five tests. `python3 -m importer.build` produced `data/report.md`, CSVs and SQLite. All 43 menu entries checked. Include the 25 Raiders periods since 2013/14, including `x - Terra Raiders` (22 shared IDs with each adjacent regular season). Exclude Devils (2008/09–2012/13) despite 20 IDs overlapping the 2013/14 team, and BDR Angers before them. First schedule count: 426 finals, including 19 without box links. Regular-season results match standings. Check playoff 2022 and 2025 result categories, empty 2015 and 2016 playoff player tables, no 2024 playoff games, and deleted profiles. Leveque's team table omits a 5 GP, 11 point row present on his profile in 2021/22. Compare the 28 game lines before making a decision.
 
 **Exit criterion:** A repeatable import produces Raiders-only totals for all three scopes, with a clear explanation of coverage and unresolved discrepancies. The team can review the first report before website work.
 

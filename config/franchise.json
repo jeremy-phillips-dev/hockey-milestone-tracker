@@ -1,0 +1,4 @@
+{
+  "include": ["Raiders", "Raymond James Raiders", "Terra Raiders", "x - Terra Raiders"],
+  "exclude": ["BDR Angers", "Devils"]
+}

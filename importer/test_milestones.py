@@ -19,7 +19,8 @@ class MilestoneTest(unittest.TestCase):
         marks = RULES['player']['goals']
         self.assertEqual(next_target(75, marks), 100)
         self.assertEqual(next_target(211, marks), 250)
-        self.assertEqual(list(crossings(0, 12, marks)), [1, 10])
+        self.assertEqual(list(crossings(0, 12, marks)), [])
+        self.assertEqual(list(crossings(49, 101, marks)), [50, 100])
         self.assertEqual(list(crossings(10, 10, marks)), [])
 
     def test_only_reconciled_metrics_get_dates(self):

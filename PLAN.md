@@ -92,13 +92,13 @@ This is a proposed layout, not a list of existing files. Add `.gitignore` rules 
 
 ## Phase 2 — Milestones, records and chat reports
 
-### Starting thresholds (configurable proposals)
+### Combined and regular-season thresholds
 
 | Statistic | Targets |
 | --- | --- |
-| Player games | 1, 25, 50, 100, then every 50 |
-| Goals or assists | 1, 10, 25, 50, 75, 100, then every 50 |
-| Points | 1, 25, 50, 100, then every 50 |
+| Player games | 100, then every 50 |
+| Goals or assists | 50, then every 50 |
+| Points | 100, then every 50 |
 | Penalty minutes | 50, 100, then every 100 |
 | Seasons played | Every 5 distinct seasons with an appearance |
 | Goalie games | 10, 25, 50, 100, then every 50 |

@@ -82,11 +82,11 @@ This is a proposed layout, not a list of existing files. Add `.gitignore` rules 
 - [x] Rebuild from cached data, including corrected rows. A second full offline build produced byte-identical JSON.
 - [x] Validate points, scope sums, record, player totals, exclusions, goalie appearances and coverage. Compare player lines to period totals and flag conflicts.
 - [x] Report coverage, gaps and decisions in `data/coverage.csv`, `data/sources.csv`, `data/validation.txt` and DATA_NOTES.md.
-- [x] Generate first sortable export and report. Reproduction steps in README. Matthys matches the 436-point profile sample; Leveque needs reconciliation.
+- [x] Generate first sortable export and report. Reproduction steps in README. Matthys matches the 436-point profile sample; Leveque uses the approved 2021/22 profile override in `config/players.json`.
 
 ### 2026-12-16 import handoff
 
-43 periods reviewed, 25 included since 2013/14. The snapshot contains 180 named player profiles with appearances, 26 current players, 426 finals (208–166–52), 405 boxes with named lines, two linked defaults and 19 unlinked results. The strict release gate passed; 115 nonblocking source observations remain in `data/validation.txt`, including incomplete shot counts. Keep Leveque and Hoang alerts paused until the league/team clarifies the profile issues in DATA_NOTES.md. Regular season: 398 GP, 198 wins. Playoffs: 28 GP, 10 wins.
+43 periods reviewed, 25 included since 2013/14. The snapshot contains 180 named player profiles with appearances, 26 current players, 426 finals (208–166–52), 405 boxes with named lines, two linked defaults and 19 unlinked results. See `data/validation.txt` for nonblocking observations. Leveque's alerts are enabled; Hoang's remain paused pending identity confirmation. Regular season: 398 GP, 198 wins. Playoffs: 28 GP, 10 wins.
 
 **Exit criterion:** A repeatable import produces Raiders-only totals for all three scopes, with a clear explanation of coverage and unresolved discrepancies. The team can review the first report before website work.
 

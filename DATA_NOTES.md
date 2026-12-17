@@ -10,6 +10,10 @@ Use the CMHA team 19 [season menu](https://cmhahockey.com/team/19/home). The 43 
 - Player totals: team-specific season tables including goalies in the GP column. The profile's headline total can include other teams or repeated rows. Scoresheets are supporting evidence for timing, not an additional source of points. A dated achievement requires the relevant game statistic to reconcile to the period total. Recorded hat tricks, game highs and streaks are lower bounds in periods with missing lines. Inconsistent shot counts make save percentages unsuitable for rankings.
 - Coverage: 19 of the 426 initial finals had no linked player box. Playoffs 2014 have zero skater totals despite results; the 2015 and 2016 playoff tables have no players. The 2024 playoff period has no listed games. Missing player credit is never assigned by inferring a scorer from the final score. Consult generated `data/coverage.csv`, `data/validation.txt` and `data/sources.csv` for period-level details.
 
+## Approved profile overrides
+
+Andrew Leveque (`127131`), 2021/22 regular season (`60`): use both Raymond James Raiders rows on his [CMHA profile](https://cmhahockey.com/player/127131/home/?team=19&season=60) per team direction. The 23 GP / 48 PTS and 5 GP / 11 PTS rows combine to **28 GP, 25 G, 34 A, 59 PTS, 20 PIM**. `config/players.json` pins this replacement for every rebuild. Alerts are enabled. The [team table](https://cmhahockey.com/team/19/stats/?season=60) lists only the first row and the boxes total 26 GP / 56 PTS, so expect a reconciliation flag. No missing points are assigned to specific games.
+
 ## Review queue
 
 Six schedule entries have a 1–0 or 0–0 result with no box link. They count for W–L–T but not as verified shutouts. Of 407 linked boxes, 405 have player lines. [8085](https://cmhahockey.com/game/8085/team-stats) and [9286](https://cmhahockey.com/game/9286/team-stats) have only `Default Game` and `Defaulted Game` placeholders. The latter accounts for one of the seven CMHA goalie shutouts. The record book counts six after excluding that default.
@@ -18,6 +22,5 @@ Six schedule entries have a 1–0 or 0–0 result with no box link. They count f
 
 | Case | Evidence and decision |
 | --- | --- |
-| Andrew Leveque, `127131` | [2021/22 team table](https://cmhahockey.com/team/19/stats/?season=60): 23 GP, 21 G, 27 A, 48 PTS. All 28 game boxes combined: 26 appearances, 24 G, 32 A, 56 PTS. [Profile](https://cmhahockey.com/player/127131/home/?team=19) has a second row (5 GP, 4 G, 7 A) implying 28 GP and 59 PTS. The [game log](https://cmhahockey.com/player/127131/gamelog/?team=19&season=60) also conflicts. [Game 10866](https://cmhahockey.com/game/10866/summary) credits his ID as both scorer and assister on a single play. Keep the team table and pause alerts pending league clarification. |
 | Matthew Hoang `296773` and Matt Hoang `268582` | Both listed as #29 in adjacent seasons, with different IDs. Keep separate and pause current alerts pending confirmation. |
 | Other possible duplicate profiles | Connor Coates `65399/37730`, Aaron Joyes `54936/95431`, JD Stevenson `77118/127130`, Jacob/Jake Lapointe `261150/287298`, and Mike/Michael Oldfield `275879/293081`. A matching name or jersey alone isn't proof. |

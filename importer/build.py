@@ -62,6 +62,14 @@ def populate(db):
         if decision != 'include':
             continue
         import_players(db, stats, period, 'stats')
+        # Approved profile totals replace the team row, even after a full reimport.
+        for override in CONFIG.get('skater_overrides', []):
+            if override['season'] != period:
+                continue
+            updated = db.execute('''UPDATE skater SET gp=:gp, g=:g, a=:a, pts=:pts,
+                pim=:pim, sh=:sh, pp=:pp WHERE season=:season AND pid=:id''', override)
+            if updated.rowcount != 1:
+                raise ValueError(f"Expected one skater row for {override['source']}")
         roster = load(db, 'roster-' + period)
         if roster:
             import_players(db, roster, period, 'roster')

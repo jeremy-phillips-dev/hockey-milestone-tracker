@@ -1,12 +1,15 @@
 {
   "aliases": {},
   "exclude_alerts": [],
-  "reviews": [
+  "skater_overrides": [
     {
       "id": "127131",
       "season": "60",
-      "reason": "The 2021/22 profile includes an extra 5 GP and 11 points. Game 10866 credits the same player ID with a goal and an assist on that goal. The record book uses the team table pending clarification."
-    },
+      "source": "https://cmhahockey.com/player/127131/home/?team=19&season=60",
+      "gp": 28, "g": 25, "a": 34, "pts": 59, "pim": 20, "sh": 0, "pp": 0
+    }
+  ],
+  "reviews": [
     {
       "id": "296773",
       "season": "1069",

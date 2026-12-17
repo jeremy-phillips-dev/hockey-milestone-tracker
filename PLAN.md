@@ -101,8 +101,7 @@ This is a proposed layout, not a list of existing files. Add `.gitignore` rules 
 | Assists | 100, then every 50 |
 | Penalty minutes | 50, 100, then every 100 |
 | Seasons played | Every 5 distinct seasons with an appearance |
-| Goalie games | 10, 25, 50, 100, then every 50 |
-| Goalie wins | 1, 10, 25, then every 25 |
+| Goalie games and wins | 50, then every 50 |
 | Shutouts or hat tricks | 1, 5, then every 5 |
 | Franchise games / wins / goals scored | Every 100 / 50 / 250 respectively |
 | Franchise shutouts / seasons / championships | Every 10 / 5 / verified title respectively |

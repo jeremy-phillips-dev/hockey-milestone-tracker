@@ -25,6 +25,13 @@ For a full backfill run `python -m importer.download` then `python -m importer.b
 
 Edit `config/milestones.json` to tune targets. Each list continues at its final interval. Priorities estimate remaining games from scoring pace. A tied ranking uses the number of strictly better totals plus one. A game date requires the available lines for that statistic to match the published period total. A missing box breaks player streaks; recorded hat tricks and game records are limited to available boxes. A postgame message is tied to the latest team game and is regenerated rather than queued or sent.
 
+## Milestone rules
+
+- **Dashboard:** Milestone Watch shows up to six upcoming targets. Team and player milestones share the same list.
+- **Milestones → Upcoming:** Search and filters apply before the 15-entry cap. Long-term **Tracking** targets are hidden by default. Select **Tracking** to see only those targets, or use **Show all milestones** at the bottom to see every matching target. **Show less** restores the cap and scrolls back to the top of the list.
+- **Team goals:** Combined and Regular Season milestones occur every 500 goals. Playoff milestones occur every 50 goals.
+- **Franchise records:** Alerts cover verified record breaks, ties and moves into sole possession. Leaderboards still show current rankings. The site and team-chat reports omit chase predictions and alerts for entering the top 10, 5 or 3.
+
 ## Website
 
 After exporting `data/book.json`, use Node 22.12+ and npm from the repo root:
@@ -39,7 +46,7 @@ For a production preview, run `npm --prefix website run build` then `npm --prefi
 ## Outputs (ignored by Git)
 
 - `data/raiders.db`: SQLite snapshot rebuilt from `data/cache/`, with `source` provenance and `season` inclusion decisions.
-- `data/report.md`: provisional W-L-T, points leaders and current-roster watch. The watch uses selected targets within ten; detailed thresholds are Phase 2.
+- `data/report.md`: provisional W-L-T, points leaders and current-roster watch. This report lists selected targets within ten. The website and team-chat reports use the [milestone rules](#milestone-rules) above.
 - `data/{combined,regular,playoffs}.csv`, `data/watch-*.csv`, `data/roster.csv`: sortable exports. `config/players.json` accepts reviewed string ID mappings under `aliases` and canonical IDs under `exclude_alerts`.
 - `data/coverage.csv`, `data/sources.csv`, `data/validation.txt`: counts, URLs, timestamps and flags. Zero coverage does not establish zero participation. Unlinked schedule results count towards team totals. Overtime losses count as losses. Player totals use team tables; goalie appearances overlap skater GP. Deleted profiles remain in SQLite but are omitted from rankings. Game lines validate rather than inflate totals.
 

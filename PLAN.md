@@ -2,7 +2,7 @@
 
 **Status (2026-12-16, Calgary): Phases 1–3 complete. Phase 4 workflow implemented and checked locally. GitHub activation and the first public deployment are pending.**
 
-Work inside `/home/jerm/src/hockey-milestone-tracker` only. Preserve the user's untracked `logo-home.JPG`. See README for importer commands. Local data is ignored by Git.
+Work inside `/home/jerm/src/hockey-milestone-tracker` only. Preserve the original `logo-home.JPG` tracked in Git. See README for importer commands. Local data is ignored by Git.
 
 **Resume here:** The full backfill is finished. Read [DATA_NOTES.md](DATA_NOTES.md) for coverage and outstanding player questions. The latest build is `website/dist/`; preview it with `python3 -m http.server 4173 --bind 127.0.0.1 --directory website/dist` from the repo root. See [README.md](README.md) for refresh and release instructions. Next: confirm permission to push, configure Pages and run the workflow on `main`. Record the actual public URL after a successful deployment.
 
@@ -60,7 +60,7 @@ config/players.json                 Reviewed identity mappings and alert exclusi
 config/milestones.json              Thresholds by scope and statistic
 importer/scraper/                   Source discovery, caching and parsing
 importer/database/                  SQLite schema, imports and queries
-importer/milestones/                Career totals, achievements and record chasing
+importer/milestones.py              Career totals, milestones and verified franchise records
 importer/reports/                   Coverage, validation, website exports and chat text
 importer/tests/                     Fixtures and regression tests
 data/cache/                         Local source cache
@@ -115,7 +115,7 @@ This is a proposed layout, not a list of existing files. Add `.gitignore` rules 
 
 ### 2026-12-16 engine handoff
 
-`python3 -m importer.book` generates three scopes plus nine reports. Rebuild after backfill. Rank changes are dated only when all games have lineups and the stat reconciles across the period. All players in a game are ranked simultaneously. No reliable championships source yet.
+`python3 -m importer.book` generates three scopes plus nine reports. Rebuild after backfill. Franchise record achievements are dated only when all games have lineups and the stat reconciles across the period. All players in a game are ranked simultaneously. No reliable championships source yet.
 
 **Exit criterion:** Fixture tests cover threshold crossings, unchanged refreshes, corrections, scope isolation, roster eligibility, record ties and missing game history. A copied report makes sense without the website.
 
@@ -155,18 +155,8 @@ Implementation: React, TypeScript and Vite with scoped components and plain CSS.
 
 After the core releases: “On this day” history, side-by-side player comparisons, shared games where lineups permit, a franchise-wide milestone timeline, automatic season recaps and optional men's-league achievement badges.
 
-### 2026-12-16 milestone watch handoff
+### 2026-12-16 milestone and dashboard handoff
 
-Implemented locally. `npm --prefix website run build` and `npm --prefix website run smoke` passed. Chrome checks at 390 and 1360px confirmed 15 initial entries, expansion and collapse across all scopes. Next: confirm push permission for the pending Pages deployment.
+Commit `557883e` removed the duplicate Team milestones panel, chase predictions and top 10/5/3 alerts. The dashboard shows six targets alongside Recently reached and Franchise leaders. Upcoming shows up to 15 after filtering. **Show all milestones** sits below the list; **Show less** collapses it and returns to the top. Team goal intervals are 500 for Combined and Regular Season and 50 for Playoffs. See [Milestone rules](README.md#milestone-rules).
 
-### 2026-12-16 record alerts handoff
-
-Removed chase predictions and top 10/5/3 alerts across all scopes. Regenerated the book and reports with `python3 -m importer.book`. `python3 -m unittest discover` (16 tests), `python3 -m importer.validate`, `npm --prefix website run build` and `npm --prefix website run smoke` passed. Pages deployment still awaits push permission.
-
-### 2026-12-16 dashboard handoff
-
-Removed the duplicate Team milestones panel and moved Recently reached above Franchise leaders. Team targets still participate in Milestone watch. `npm --prefix website run build` and `npm --prefix website run smoke` passed. Next: confirm push permission for Pages deployment.
-
-### 2026-12-16 team goals handoff
-
-Combined and regular team goals now use 500-goal intervals; playoffs use 50. `python3 -m importer.book`, `python3 -m unittest discover` (16 tests), `python3 -m importer.validate` and `npm --prefix website run build` passed. Pages deployment still awaits push permission.
+Regenerated the book and nine reports with `python3 -m importer.book`. `python3 -m unittest discover` (16 tests), `python3 -m importer.validate`, `npm --prefix website run build` and `npm --prefix website run smoke` passed. Chrome checks at 390 and 1360px confirmed expansion and collapse across all scopes. Next: confirm push permission for Pages deployment.

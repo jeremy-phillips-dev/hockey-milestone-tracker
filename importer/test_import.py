@@ -40,7 +40,7 @@ class ImportTest(unittest.TestCase):
             self.assertEqual(report.leaders(db, 'playoffs')[0]['points'], 2)
 
     def test_alerts_only_for_current_eligible_ids(self):
-        rows = report.leaders(self.snapshot(goals=48), 'combined')
+        rows = report.leaders(self.snapshot(goals=98), 'combined')
         self.assertFalse(list(report.watch(rows, set())))
         self.assertTrue(list(report.watch(rows, {'17'})))
         self.assertFalse(list(report.watch(rows, {'17'}, ['17'])))

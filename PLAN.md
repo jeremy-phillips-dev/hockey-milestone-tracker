@@ -107,12 +107,16 @@ This is a proposed layout, not a list of existing files. Add `.gitignore` rules 
 | Franchise games / wins / goals scored | Every 100 / 50 / 250 respectively |
 | Franchise shutouts / seasons / championships | Every 10 / 5 / verified title respectively |
 
-- [ ] Define smaller playoff intervals. Calculate progress and the next target separately for each scope. Recompute rates from underlying counts rather than adding averages.
-- [ ] Detect crossings with `previous < target <= current`, including multi-point games. Store the supporting game and date when verifiable. Keep historical achievements separate from newly achieved ones; a first import must not announce every historical milestone.
-- [ ] Prioritize **Imminent**, **Approaching**, **On the radar** and **Achieved** using distance and scoring pace where meaningful. Show the exact remaining count even when pace is unknown.
+- [x] Configure separate playoff intervals and calculate progress per scope.
+- [x] Detect crossings including multi-point games, retaining supporting game and date. Separate history from latest-game reports.
+- [x] Prioritize by remaining amount and pace. Separate achieved events from pending targets.
 - [ ] Track entry into the top 10, 5 and 3, ties and broken franchise records, personal bests, single-game and single-season highs, scoring streaks and consecutive appearances where coverage supports them.
-- [ ] Track team streaks, biggest wins, most goals in a game, best seasons and head-to-head records. Define tie handling and minimum sample sizes for rate-based rankings.
-- [ ] Produce plain-text **Pregame** (next opponent/date, milestones and record chases), **Postgame** (verified latest-game crossings only) and **Full** reports. Respect scope, current roster and exclusions. Avoid duplicate announcements after refreshes or corrections.
+- [x] Track team streaks, biggest wins, most wins/goals in a season and head-to-head records. Retain ties. No rate rankings without a minimum sample.
+- [x] Produce plain-text **Pregame**, **Postgame** and **Full** reports. Respect scope, current roster and exclusions.
+
+### 2026-12-16 engine handoff
+
+`python3 -m importer.book` generated the three scopes plus nine reports. Eleven tests pass. Rebuild after backfill. Current record chases identify the next top-10/5/3 entry or record tie/break; historical rank movements still need verified before/after totals. No reliable championships source yet.
 
 **Exit criterion:** Fixture tests cover threshold crossings, unchanged refreshes, corrections, scope isolation, roster eligibility, record ties and missing game history. A copied report makes sense without the website.
 

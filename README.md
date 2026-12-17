@@ -10,11 +10,18 @@ python -m unittest discover -v
 python -m importer.download --stage inventory
 python -m importer.download --stage seasons
 python -m importer.build
+python -m importer.book
 ```
 
 `inventory` caches the season menu and team stats for every period. `seasons` adds schedules, rosters and standings for approved names in `config/franchise.json`. Unknown names default to review. The newest menu entry supplies the current roster.
 
 For a full backfill run `python -m importer.download` then `python -m importer.build`. Downloading 400+ box scores takes over an hour at CMHA's 10-second minimum spacing. Rerun to resume; use only one downloader. `--refresh` refetches the index and latest period; for older corrections remove the affected cached page and resume. The build is offline and can run during downloads for a partial snapshot.
+
+## Record book and team chat
+
+`python -m importer.book` reads the snapshot and writes `data/book.json` and nine `data/{combined,regular,playoffs}-{pregame,postgame,full}.txt` reports. Run after each rebuild. Current roster IDs are eligible except `exclude_alerts` and unresolved `reviews` in `config/players.json`. Historical records include former players.
+
+Edit `config/milestones.json` to tune targets. Each list continues at its final interval. Priorities estimate remaining games from scoring pace. A tied ranking uses the number of strictly better totals plus one. A game date requires the available lines for that statistic to match the published period total. A missing box breaks player streaks; recorded hat tricks and game records are limited to available boxes. A postgame message is tied to the latest team game and is regenerated rather than queued or sent.
 
 ## Outputs (ignored by Git)
 

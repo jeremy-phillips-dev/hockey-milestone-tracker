@@ -1,0 +1,15 @@
+{
+  "player": {
+    "games": [1,25,50,100], "goals": [1,10,25,50,75,100,150],
+    "assists": [1,10,25,50,75,100,150], "points": [1,25,50,100],
+    "pim": [50,100,200], "seasons": [5,10], "goalie_gp": [10,25,50,100],
+    "wins": [1,10,25,50], "shutouts": [1,5,10], "hats": [1,5,10]
+  },
+  "playoffs": {
+    "games": [1,5,10,20], "goals": [1,5,10], "assists": [1,5,10],
+    "points": [1,5,10,20], "pim": [10,25,50], "seasons": [5,10],
+    "goalie_gp": [1,5,10], "wins": [1,5,10], "shutouts": [1,2], "hats": [1,2]
+  },
+  "team": {"games": [100,200], "wins": [50,100], "goals": [250,500], "shutouts": [10,20], "seasons": [5,10]},
+  "playoff_team": {"games": [10,20], "wins": [5,10], "goals": [50,100], "shutouts": [1,2], "seasons": [5,10]}
+}

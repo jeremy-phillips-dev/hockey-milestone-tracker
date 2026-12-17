@@ -1,0 +1,52 @@
+import unittest
+from collections import Counter
+
+from .milestones import RULES, chases, crossings, next_target, reports, verified_events
+from .book import records
+
+
+class MilestoneTest(unittest.TestCase):
+    def test_exact_threshold_overshoot_and_repeat(self):
+        marks = RULES['player']['goals']
+        self.assertEqual(next_target(75, marks), 100)
+        self.assertEqual(next_target(211, marks), 250)
+        self.assertEqual(list(crossings(0, 12, marks)), [1, 10])
+        self.assertEqual(list(crossings(10, 10, marks)), [])
+
+    def test_only_reconciled_metrics_get_dates(self):
+        totals = Counter(goals=99, games=99, points=99)
+        season = Counter(goals=3, games=2, points=3)
+        game = dict(day='2025-03-01', id='8')
+        lines = [(game, Counter(goals=3, games=1, points=3))]
+        events = list(verified_events('7', totals, season, lines, RULES['player']))
+        self.assertEqual([e['stat'] for e in events], ['goals', 'points'])
+        self.assertEqual(events[0]['target'], 100)
+        season['goals'] = 0
+        self.assertEqual(len(list(verified_events('7', totals, season, lines, RULES['player']))), 1)
+
+    def test_tie_for_first_and_exclusions(self):
+        rows = {'x': Counter(points=99), 'y': Counter(points=99), 'z': Counter(points=90)}
+        races = list(chases(rows, {'x', 'z'}))
+        self.assertEqual([(r['id'], r['action'], r['need']) for r in races],
+                         [('x', 'break the record', 1), ('z', 'tie the record', 9)])
+
+    def test_postgame_is_stable_and_latest_only(self):
+        summary = dict(watch=[], chases=[], events=[
+            dict(game='3', id='x', target=50, stat='goals'),
+            dict(game='3', id='y', target=25, stat='games'),
+            dict(game='2', id='x', target=25, stat='assists')])
+        game = dict(id='3', day='2026-01-01', gf=5, ga=3, opponent='Other')
+        args = ('regular', summary, {'x': 'Test', 'y': 'Spare'}, {'x'}, game, None)
+        result = reports(*args)['postgame']
+        self.assertIn('50 goals', result)
+        self.assertNotIn('25', result)
+        self.assertEqual(result, reports(*args)['postgame'])
+
+    def test_missing_line_breaks_player_streak(self):
+        games = [dict(id=i, day=f'2024-02-0{i}', opponent='Blades', gf=4, ga=2,
+                      result='W', year=2023) for i in (1, 2, 3)]
+        line = {'x': Counter(games=1, goals=1, points=1)}
+        result = records(games, {}, {1: line, 2: {}, 3: line})
+        self.assertEqual(result['personal']['x']['Point streak'], 1)
+        self.assertEqual(result['records']['Winning streak']['value'], 3)
+        self.assertEqual(len(result['records']['Single-game goals']['holders']), 2)

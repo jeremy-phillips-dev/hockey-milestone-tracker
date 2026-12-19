@@ -36,8 +36,8 @@ try {
       await page.getByRole('heading', { name: heading, exact: true }).first().waitFor()
       await checkWidth()
       if (label === 'Players') {
+        await page.locator('th[aria-sort="descending"]').getByText('PTS', { exact: true }).waitFor()
         assert.equal(await button('Active roster').getAttribute('aria-pressed'), 'true')
-        await page.locator('th[aria-sort="descending"]').getByText('PTS').waitFor()
         await button('P/GP').click()
         await button('Goalies').click()
         await page.locator('table th').last().click()
